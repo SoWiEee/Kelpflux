@@ -156,8 +156,7 @@ pools:
 # --- GPU compatibility configuration (legacy device-plugin fallback) ---------
 gpu:
   enabled: true
-  # DRA is the live path. Keep these maps so SKIP_DRA=1 can still render the
-  # legacy device-plugin configuration during rollback or isolated testing.
+  # Legacy device-plugin configuration for separate rollback or test profiles.
   deviceConfigs:
     # The default + rtx4070-mps + rtx4080-exclusive entries from values.yaml
     # are kept via map-merge; this only ADDS the 3080 fallback config.

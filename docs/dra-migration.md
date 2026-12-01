@@ -269,7 +269,7 @@ slurm-worker-gpu-rtx4070 --replicas=0`（釋放 claim → DRA 拆 MPS）→ `nvi
    ready + Slurm resume。（舊版切 operands label 在 DRA 下無效。）
 3. **`deploy-2.sh` 新增 `install_dra_driver`**（helm OCI chart，`gpuResourcesEnabledOverride=true`、
    `featureGates.MPSSupport=true`、`resources.computeDomains.enabled=false`、`nvidiaDriverRoot=/`）
-   並在主流程 gpu-operator 之後呼叫；`SKIP_DRA=1` 可退回 device-plugin 路徑。
+   並在主流程 gpu-operator 之後呼叫。`SKIP_DRA=1` 沿用已安裝且已公告 GPU 裝置的 DRA 驅動。
 
 **至此全新叢集 `bash scripts/deploy-2.sh` 即可一鍵部署為純-DRA。** device-plugin 脆弱性
 （[[project-mps-recovery-after-gaming]] 的雙-plugin 搶 socket、config-manager panic、CDI 注入 race）

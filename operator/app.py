@@ -20,7 +20,6 @@ This module owns:
   - OperatorApp.run            (startup + main consumer loop + circuit breaker)
   - _PoolEventQueue            (pool-keyed dedup queue)
   - JsonLogger                 (structured log emitter)
-  - StatefulSetActuator        (thin wrapper around K8sClient.patch_replicas)
 
 The watcher threads, reconcile dispatcher, scale actuators, and
 fragmentation loop live in dedicated modules and are mixed into
@@ -41,6 +40,7 @@ from typing import Any
 
 from prometheus_client import start_http_server
 
+import otel as _otel
 from collector import ClusterStateCollector, PartitionConfigLoader
 from fragmentation import (
     FragmentationDetector,
@@ -119,14 +119,6 @@ class JsonLogger:
         print(json.dumps(payload, ensure_ascii=False), flush=True)
 
 
-class StatefulSetActuator:
-    def __init__(self, client: K8sClient):
-        self.client = client
-
-    def patch_replicas(self, statefulset: str, replicas: int) -> None:
-        self.client.patch_replicas(statefulset, replicas)
-
-
 class OperatorApp(
     WatcherMixin,
     ReconcilerMixin,
@@ -160,7 +152,6 @@ class OperatorApp(
         self._rest_retry_at = 0.0
         self.collector = ClusterStateCollector(self.client, self.partition_cfgs, self.rest)
         self.policy = CheckpointAwareQueuePolicy(cfg.checkpoint_guard_enabled)
-        self.actuator = StatefulSetActuator(self.client)
         # Restore cooldown timestamps from StatefulSet annotations so a pod
         # restart does not reset the cooldown clock and cause an immediate
         # scale-down that was previously guarded against.
@@ -178,12 +169,7 @@ class OperatorApp(
         # Checkpoint missing-since tracking: pool → timestamp when file was first not found.
         # Used to implement grace period before blocking scale-down on missing checkpoint.
         self._checkpoint_missing_since: dict[str, float] = {}
-        # OTel: job_id → (traceparent str, open queue_wait span ctx).
-        # Populated when we first see a PENDING job with an OTel admin_comment.
-        self._job_pending_trace: dict[str, tuple[str, Any]] = {}
-        # OTel: job_id → open job_running span ctx.
-        # Populated when a tracked job enters RUNNING; closed when it leaves.
-        self._job_running_trace: dict[str, Any] = {}
+        self._job_spans: dict[str, tuple[str, Any, Any]] = {}
         # Circuit-breaker state: tracks consecutive loop-level errors for exponential backoff.
         self._consecutive_errors: int = 0
         # Event-driven reconciliation state.
@@ -405,9 +391,66 @@ class OperatorApp(
                 _RECONCILES_TOTAL.labels(pool=key, source=source).inc()
                 self._process_pool(cfg, all_states)
 
+            self._update_job_traces()
             _POLL_DURATION.observe(time.time() - _loop_start)
             pathlib.Path("/tmp/operator-alive").touch()
             pathlib.Path("/tmp/operator-ready").touch()
+
+    def _update_job_traces(self) -> None:
+        tracer = _otel.get_tracer()
+        if tracer is None or self.rest is None:
+            return
+        try:
+            jobs = {
+                str(job["job_id"]): job for job in self.rest.list_jobs()
+                if job.get("job_id")
+            }
+        except Exception as exc:
+            self.logger.emit("job_trace_query_failed", level="WARN", message=str(exc))
+            return
+
+        for job_id in self._job_spans.keys() - jobs.keys():
+            _, _, span = self._job_spans.pop(job_id)
+            span.end()
+
+        pending_counts: dict[str, int] = {}
+        for job in jobs.values():
+            if job["job_state"] == "PENDING":
+                partition = job.get("partition", "")
+                pending_counts[partition] = pending_counts.get(partition, 0) + 1
+
+        for job_id, job in jobs.items():
+            state = job["job_state"]
+            current = self._job_spans.get(job_id)
+            if state == "COMPLETING" or (current and state == current[0]):
+                continue
+            if current:
+                _, parent, span = self._job_spans.pop(job_id)
+                span.end()
+            else:
+                comment = job.get("admin_comment") or self.rest.get_job_admin_comment(job_id)
+                traceparent = next(
+                    (part.strip()[5:] for part in (comment or "").split(";")
+                     if part.strip().startswith("otel=")),
+                    "",
+                )
+                parent = _otel.extract_context(traceparent)
+            partition = job.get("partition", "")
+            attrs = {"job_id": job_id, "partition": partition}
+            if state == "PENDING":
+                name = "queue_wait"
+                attrs["pending_jobs"] = pending_counts[partition]
+            else:
+                name = "job_running"
+                cpus = job.get("cpus")
+                attrs.update(
+                    nodes=job.get("nodes", ""),
+                    cpus=cpus.get("allocated", 0) if isinstance(cpus, dict) else job.get("num_cpus", 0),
+                    gres=str(job.get("gres_detail", "")),
+                )
+            # Lifecycle spans overlap, so they must not become the current span.
+            span = tracer.start_span(name, context=parent, attributes=attrs)
+            self._job_spans[job_id] = (state, parent, span)
 
     def _restore_rest_if_available(self) -> None:
         if self.rest is not None or self._configured_rest is None:

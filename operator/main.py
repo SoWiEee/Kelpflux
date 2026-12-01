@@ -8,7 +8,7 @@ Module layout:
   slurm.py     — Slurm REST API client (slurmrestd + JWT)
   collector.py — PartitionConfigLoader, ClusterStateCollector
   policy.py    — CheckpointAwareQueuePolicy
-  app.py       — JsonLogger, StatefulSetActuator, OperatorApp (main loop)
+  app.py       — JsonLogger, OperatorApp (main loop)
 """
 
 from __future__ import annotations

@@ -20,6 +20,7 @@ class FakeClient:
         self.annotations = []
         self.future = []
         self.resumed = []
+        self.patches = []
 
     def get_ready_replicas(self, _key):
         return self.ready
@@ -33,10 +34,6 @@ class FakeClient:
     def resume_slurm_node(self, node):
         self.resumed.append(node)
 
-
-class FakeActuator:
-    def __init__(self):
-        self.patches = []
 
     def patch_replicas(self, key, replicas):
         self.patches.append((key, replicas))
@@ -53,7 +50,6 @@ class FakeLogger:
 class Harness(ReconcilerMixin, ScaleActionsMixin):
     def __init__(self, ready=0):
         self.client = FakeClient(ready)
-        self.actuator = FakeActuator()
         self.collector = SimpleNamespace(get_checkpoint_age_seconds=lambda _path: None)
         self.cfg = SimpleNamespace(
             policy_name="checkpoint_aware_queue",
@@ -67,8 +63,6 @@ class Harness(ReconcilerMixin, ScaleActionsMixin):
         self._provisioning = {}
         self._provisioning_retry_at = {}
         self._checkpoint_missing_since = {}
-        self._job_pending_trace = {}
-        self._job_running_trace = {}
         self.logger = FakeLogger()
 
 
@@ -106,7 +100,7 @@ def test_provisioning_timeout_rolls_back_and_backs_off(monkeypatch):
 
     h._process_pool(_pool(), {"slurm-worker-cpu": _state()})
 
-    assert h.actuator.patches == [("slurm-worker-cpu", 0)]
+    assert h.client.patches == [("slurm-worker-cpu", 0)]
     assert h.client.future == [("slurm-worker-cpu-0", "provisioning-timeout")]
     assert h._provisioning == {}
     assert h._provisioning_retry_at == {"slurm-worker-cpu": 120.0}
@@ -130,7 +124,7 @@ def test_ready_provisioning_resumes_only_new_ordinals_without_reconfigure(monkey
     )
 
     assert h.client.resumed == ["slurm-worker-cpu-1"]
-    assert h.actuator.patches == []
+    assert h.client.patches == []
     assert h._provisioning == {}
     assert any(
         name == "slurm.k8s/provisioning" and value == ""

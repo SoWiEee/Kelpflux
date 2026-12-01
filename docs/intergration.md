@@ -235,7 +235,7 @@ kubectl -n slurm exec slurm-controller-0 -- sinfo -Nel
 - `partitions`：`cpu` + `gpu-rtx4070` + `gpu-rtx3080`（兩種卡各一個 partition）。
 - `pools`：`gpu-rtx4070` / `gpu-rtx3080` 兩個 GPU pool，各 `count: 1` / `mps: 100` / `replicas: 1`，並用 **`nodeSelector: {gpu-host-class: …}` 釘到對應實體機**（4070→host-1、3080→host-2）。
 - `useDra: true`：每個 GPU worker 以 DRA claim 取得一張 physical GPU，Slurm 以 `mps:100` 管理共享配額；`nfdRules` 以 PCI ID 自動維護 GPU 型別。
-- `gpu.deviceConfigs.rtx3080-mps` 僅保留給 `SKIP_DRA=1` 的 legacy device-plugin fallback，`nodeAssignments` 亦同。
+- `gpu.deviceConfigs.rtx3080-mps` 與 `nodeAssignments` 供獨立的舊版 device-plugin 部署使用。`SKIP_DRA=1` 沿用現有 DRA 驅動。
 - `slurm.jobSubmit.helper.partition.rules`：多一條 `gpu:rtx3080 → gpu-rtx3080` 路由。
 
 > **為什麼是這份而不是 `values-2x2.yaml`**：`values-2x2.yaml` 是「每台 2 張卡」（`count: 2`、`mps: 200`、178/65）的另一種拓樸，跟你的單卡硬體無關。`values-2x1.yaml` 才對齊 166/33。

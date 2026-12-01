@@ -8,7 +8,7 @@ on the policy's decision. Side effects:
                 drain_timeout force-kill), record drain metrics
   - keep:       just log + emit "skipped" metric with reason
 
-Mixin pattern: reads ``self.client``, ``self.actuator``, ``self.cfg``,
+Mixin pattern: reads ``self.client``, ``self.cfg``,
 ``self.last_scale_action_at``, ``self._provisioning``, ``self._draining_*``,
 ``self.logger`` from OperatorApp. Split out of operator/app.py in v5
 review C2.
@@ -81,7 +81,7 @@ class ScaleActionsMixin:
         self._provisioning[key] = (
             now, state.current_replicas, decision.target_replicas, _prov_ctx
         )
-        self.actuator.patch_replicas(
+        self.client.patch_replicas(
             partition_cfg.worker_statefulset, decision.target_replicas
         )
         self._provisioning_retry_at.pop(key, None)
@@ -220,7 +220,7 @@ class ScaleActionsMixin:
             for n in draining
         )
         if all_idle:
-            self.actuator.patch_replicas(partition_cfg.worker_statefulset, decision.target_replicas)
+            self.client.patch_replicas(partition_cfg.worker_statefulset, decision.target_replicas)
             for node_name in sorted(nodes_to_drain):
                 try:
                     self.client.future_slurm_node(node_name, reason="operator-scale-down")

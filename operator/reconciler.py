@@ -1,14 +1,12 @@
 """Per-pool reconcile — the core decision loop.
 
 _process_pool runs once per pool key per reconcile event. It pulls cluster
-state, evaluates the policy, optionally updates OTel job-lifecycle spans
-(queue_wait → job_running), and dispatches the decision to one of
+state, evaluates the policy, and dispatches the decision to one of
 ScaleActionsMixin's actuators (_do_scale_up / _do_scale_down / _do_keep).
 
 Mixin pattern: reads ``self.client``, ``self.cfg``, ``self.policy``,
-``self.collector``, ``self.rest``, ``self._provisioning``,
-``self._checkpoint_missing_since``, ``self._job_pending_trace``,
-``self._job_running_trace``, ``self.last_scale_action_at``, ``self.logger``.
+``self.collector``, ``self._provisioning``, ``self._checkpoint_missing_since``,
+``self.last_scale_action_at``, ``self.logger``.
 Split out of operator/app.py in v5 review C2.
 """
 from __future__ import annotations
@@ -99,7 +97,7 @@ class ReconcilerMixin:
                             )
                         except Exception:  # noqa: BLE001
                             pass
-                    self.actuator.patch_replicas(key, prov_from)
+                    self.client.patch_replicas(key, prov_from)
                     now = time.time()
                     retry_at = now + self.cfg.provisioning_retry_seconds
                     self.last_scale_action_at[key] = now
@@ -170,92 +168,6 @@ class ReconcilerMixin:
             now = time.time()
             cooldown_elapsed = now - self.last_scale_action_at[key]
             cooldown_remaining = max(partition_cfg.scale_down_cooldown - int(cooldown_elapsed), 0)
-
-            # OTel: track job lifecycle spans (queue_wait → job_running).
-            if _otel.enabled() and self.rest is not None:
-                raw_jobs = self.rest.list_jobs(partition_cfg.partition)
-                visible_ids = {str(j.get("job_id", "")) for j in raw_jobs}
-
-                for jraw in raw_jobs:
-                    jid = str(jraw.get("job_id", ""))
-                    jstate = jraw.get("job_state", "")
-                    if not jid:
-                        continue
-
-                    if jstate == "PENDING" and jid not in self._job_pending_trace:
-                        # First time seeing this PENDING job — try to read traceparent.
-                        comment = self.rest.get_job_admin_comment(jid)
-                        tp = ""
-                        for part in (comment or "").split(";"):
-                            if part.strip().startswith("otel="):
-                                tp = part.strip()[5:]
-                                break
-                        parent_ctx = _otel.extract_context(tp) if tp else None
-                        span_ctx = _otel.start_span(
-                            "queue_wait",
-                            parent_context=parent_ctx,
-                            attributes={
-                                "job_id": jid,
-                                "partition": partition_cfg.partition,
-                                "pending_jobs": state.pending_jobs,
-                            },
-                        )
-                        span_ctx.__enter__()
-                        self._job_pending_trace[jid] = (tp, span_ctx)
-
-                    elif jstate == "RUNNING":
-                        if jid in self._job_pending_trace:
-                            # Transition PENDING → RUNNING: close queue_wait, open job_running.
-                            tp, qw_ctx = self._job_pending_trace.pop(jid)
-                            qw_ctx.__exit__(None, None, None)
-                            parent_ctx = _otel.extract_context(tp) if tp else None
-                            run_ctx = _otel.start_span(
-                                "job_running",
-                                parent_context=parent_ctx,
-                                attributes={
-                                    "job_id": jid,
-                                    "partition": partition_cfg.partition,
-                                    "nodes": jraw.get("nodes", ""),
-                                    "cpus": jraw.get("cpus", {}).get("allocated", 0)
-                                        if isinstance(jraw.get("cpus"), dict)
-                                        else jraw.get("num_cpus", 0),
-                                    "gres": str(jraw.get("gres_detail", "")),
-                                },
-                            )
-                            run_ctx.__enter__()
-                            self._job_running_trace[jid] = (tp, run_ctx)
-                        elif jid not in self._job_running_trace:
-                            # Job was already RUNNING when first observed. It may still
-                            # carry the submit traceparent in AdminComment, especially
-                            # for short jobs that skip a visible PENDING interval.
-                            comment = self.rest.get_job_admin_comment(jid)
-                            tp = ""
-                            for part in (comment or "").split(";"):
-                                if part.strip().startswith("otel="):
-                                    tp = part.strip()[5:]
-                                    break
-                            parent_ctx = _otel.extract_context(tp) if tp else None
-                            run_ctx = _otel.start_span(
-                                "job_running",
-                                parent_context=parent_ctx,
-                                attributes={
-                                    "job_id": jid,
-                                    "partition": partition_cfg.partition,
-                                    "nodes": jraw.get("nodes", ""),
-                                },
-                            )
-                            run_ctx.__enter__()
-                            self._job_running_trace[jid] = (tp, run_ctx)
-
-                # Close spans for jobs that have left the visible set.
-                for jid in list(self._job_pending_trace):
-                    if jid not in visible_ids:
-                        _, span_ctx = self._job_pending_trace.pop(jid)
-                        span_ctx.__exit__(None, None, None)
-                for jid in list(self._job_running_trace):
-                    if jid not in visible_ids:
-                        _, span_ctx = self._job_running_trace.pop(jid)
-                        span_ctx.__exit__(None, None, None)
 
             self.logger.emit(
                 "loop_observation",

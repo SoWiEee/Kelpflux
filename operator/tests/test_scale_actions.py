@@ -19,6 +19,7 @@ class FakeClient:
         self.future: list[tuple[str, str]] = []
         self.annotations: list[tuple[str, str, str, str]] = []
         self.cpu_alloc: dict[str, int] = defaultdict(int)
+        self.patches: list[tuple[str, int]] = []
 
     def resume_slurm_node(self, node_name: str) -> None:
         self.resumed.append(node_name)
@@ -39,10 +40,6 @@ class FakeClient:
         self.annotations.append((resource, name, key, value))
 
 
-class FakeActuator:
-    def __init__(self):
-        self.patches: list[tuple[str, int]] = []
-
     def patch_replicas(self, statefulset: str, replicas: int) -> None:
         self.patches.append((statefulset, replicas))
 
@@ -58,7 +55,6 @@ class FakeLogger:
 class Harness(ScaleActionsMixin):
     def __init__(self):
         self.client = FakeClient()
-        self.actuator = FakeActuator()
         self.cfg = SimpleNamespace(policy_name="checkpoint_aware_queue")
         self.last_scale_action_at = defaultdict(float)
         self._provisioning = {}
@@ -111,7 +107,7 @@ def test_scale_up_resumes_target_ordinals_before_patching_replicas():
         "slurm-worker-gpu-rtx4070-0",
         "slurm-worker-gpu-rtx4070-1",
     ]
-    assert h.actuator.patches == [("slurm-worker-gpu-rtx4070", 2)]
+    assert h.client.patches == [("slurm-worker-gpu-rtx4070", 2)]
     assert "slurm-worker-gpu-rtx4070" not in h._draining_nodes
     assert h.last_scale_action_at["slurm-worker-gpu-rtx4070"] == 123.0
     assert h._provisioning["slurm-worker-gpu-rtx4070"][:3] == (123.0, 0, 2)
@@ -135,7 +131,7 @@ def test_scale_down_marks_removed_idle_nodes_future_after_patch():
         "slurm-worker-gpu-rtx4070-0",
         "slurm-worker-gpu-rtx4070-1",
     ]
-    assert h.actuator.patches == [("slurm-worker-gpu-rtx4070", 0)]
+    assert h.client.patches == [("slurm-worker-gpu-rtx4070", 0)]
     assert sorted(h.client.future) == [
         ("slurm-worker-gpu-rtx4070-0", "operator-scale-down"),
         ("slurm-worker-gpu-rtx4070-1", "operator-scale-down"),

@@ -182,7 +182,7 @@ graph TD
 | 0. 系統 / GPU driver | `bash scripts/setup-linux-gpu.sh` | 安裝 nvidia-driver + container-toolkit + 設 k3s default runtime |
 | 1. NFS server | `sudo bash scripts/setup-nfs-server.sh` | host 上 export `/srv/nfs/k8s` |
 | 2. Secrets | `bash scripts/deploy-1.sh` | munge / ssh / jwt / mysql Secret |
-| 3. 平台 + GPU Operator + DRA + DRL reorder | `bash scripts/deploy-2.sh` | 預設疊加 `values-k3s.yaml` + `values-2x1.yaml`，並匯入 RL image 至兩個 GPU 節點；`SKIP_DRA=1` 可退回 device-plugin 路徑 |
+| 3. 平台 + GPU Operator + DRA + DRL reorder | `bash scripts/deploy-2.sh` | 預設疊加 `values-k3s.yaml` + `values-2x1.yaml`，並匯入 RL image 至兩個 GPU 節點。`SKIP_DRA=1` 沿用已安裝的 DRA 驅動。 |
 | 4. Slurm 平台 | `helm upgrade --install slurm-platform ./chart -f chart/values-k3s.yaml -f chart/values-2x1.yaml -n slurm` | 部署 4070 + 3080 的 2×1 profile；新環境通常使用 `deploy-2.sh` |
 | 5. Accounting（暫時保留） | `kubectl apply -f manifests/core/slurm-accounting.yaml` | slurmdbd + mysql + 對應 Secret，尚未併入 chart |
 | 6. Lmod | `bash scripts/verify-live.sh` | Lmod 已由 chart 整合，live 驗證會檢查 module load/purge |
@@ -408,7 +408,7 @@ Python operator 監看 Slurm 佇列並 patch worker StatefulSet replicas。原�
 | `slurm.py` | slurmrestd HTTP + JWT（stdlib `urllib`） |
 | `collector.py` | 載入 `PARTITIONS_JSON` + 收集每個 pool 的 pending/running/idle 數 |
 | `policy.py` | `CheckpointAwareQueuePolicy`（純邏輯，無 I/O） |
-| `app.py` | JsonLogger + StatefulSetActuator + 主迴圈 |
+| `app.py` | JsonLogger、工作追蹤與主迴圈 |
 | `main.py` | 入口 |
 
 控制流程：
@@ -495,7 +495,7 @@ release，不在 slurm-platform chart 內**，`devicePlugin.enabled=false`），
 
 - 建立 `gpu-operator` namespace（`pod-security.kubernetes.io/enforce: privileged`），加上 `helm.sh/resource-policy: keep`
 - 由 `values-2x1.yaml` 的 `gpu.nfdRules` 依 **PCI device id 自動**把節點標成 `rtx4070-class` / `rtx3080-class`（node 重建 / k3s 重裝後自動收斂），供 DRA driver 與監控 dashboard 使用
-- device-plugin 設定 ConfigMap（`slurm-platform-device-plugin-config`）與 post-install labeler Job 仍保留於 chart，但 `devicePlugin.enabled=false` 下不再部署對應 DaemonSet（保留是為了 `SKIP_DRA=1` 可回滾）
+- device-plugin 設定 ConfigMap（`slurm-platform-device-plugin-config`）與 post-install labeler Job 保留於 chart，供獨立的舊版相容部署使用。目前 `devicePlugin.enabled=false`，GPU Operator 不部署對應 DaemonSet。
 
 **GPU Operator 目前實際跑的物件（DaemonSet 在 acane 與 node-2 兩台都各跑一份；device-plugin / mps-control-daemon 已停用，不在此列）：**
 
@@ -972,9 +972,9 @@ kubectl get resourceslices.resource.k8s.io \
 ```
 
 目前預設走 NVIDIA DRA：每個 GPU node 由 `ResourceSlice` advertise physical device，worker 以
-`ResourceClaim` 取得 GPU，再由 Slurm `gres/mps:N` 管理 MPS slots。只有明確設定
-`SKIP_DRA=1` 回退 device-plugin 時，Kubernetes 才會看到 `nvidia.com/gpu` share slots；
-該 legacy 路徑不保證一個 pod 的多個 slots 落在不同 physical GPUs。
+`ResourceClaim` 取得 GPU，再由 Slurm `gres/mps:N` 管理 MPS slots。`SKIP_DRA=1`
+沿用現有 DRA 驅動。部署前會確認 `gpu.nvidia.com` DeviceClass 存在，且驅動已透過
+`ResourceSlice` 公告 GPU 裝置。
 
 ### 12.3 部署 2×2 overlay
 
@@ -1052,7 +1052,7 @@ PYTHONPATH=. .venv-m11/bin/python -m services.rl_scheduler.sim_train \
 | 名稱 | Kind | 來源 | 說明 |
 |------|------|------|------|
 | `gpu-operator` | Namespace | chart `gpu/gpu-operator-namespace.yaml` | PSS=privileged, resource-policy=keep |
-| `slurm-platform-device-plugin-config` | ConfigMap | chart `gpu/device-plugin-config.yaml` + values-2x1 | 保留供 `SKIP_DRA=1` 回滾用；`devicePlugin.enabled=false` 下不生效 |
+| `slurm-platform-device-plugin-config` | ConfigMap | chart `gpu/device-plugin-config.yaml` + values-2x1 | 供獨立的舊版相容部署使用，目前 device plugin 停用。 |
 | `slurm-platform-gpu-labeler` | Job + SA + ClusterRole + Binding | chart `gpu/node-labeler-job.yaml`（post-install hook） | fallback 節點標籤（DRA 主要靠 NFD `nfdRules` PCI-id 規則） |
 | `gpu-operator` | Deployment | GPU Operator helm | operator 本體 |
 | `gpu-operator-node-feature-discovery-master/gc` | Deployment | GPU Operator helm | NFD master + GC |

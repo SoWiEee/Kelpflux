@@ -80,20 +80,6 @@ class SlurmRestClient:
                 last_exc = exc
         raise last_exc
 
-    def _patch(self, path: str, body: dict) -> dict:
-        import json as _json
-        url = f"{self.base_url}{path}"
-        data = _json.dumps(body).encode()
-        req = urllib.request.Request(url, data=data, method="PATCH")
-        req.add_header("X-SLURM-USER-NAME", self.username)
-        if self._jwt_key is not None:
-            req.add_header("X-SLURM-USER-TOKEN", self._make_token())
-        req.add_header("Content-Type", "application/json")
-        req.add_header("Accept", "application/json")
-        req.add_header("Connection", "close")
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            return _json.loads(resp.read().decode()) if resp.length else {}
-
     def ping(self, *, retries: int = 3) -> bool:
         try:
             self._get(f"/slurm/{self.api_version}/diag", retries=retries)
@@ -101,8 +87,8 @@ class SlurmRestClient:
         except Exception:
             return False
 
-    def list_jobs(self, partition: str) -> list[dict]:
-        """Return active jobs in the given partition.
+    def list_jobs(self, partition: str | None = None) -> list[dict]:
+        """Return active jobs, optionally scoped to one partition.
 
         COMPLETING still needs a live slurmd to acknowledge epilog and batch
         script completion, so the operator must treat it as busy.
@@ -110,7 +96,7 @@ class SlurmRestClient:
         data = self._get(f"/slurm/{self.api_version}/jobs")
         return [
             j for j in data.get("jobs", [])
-            if j.get("partition") == partition
+            if (partition is None or j.get("partition") == partition)
             and j.get("job_state") in ("PENDING", "RUNNING", "COMPLETING")
         ]
 
@@ -122,17 +108,6 @@ class SlurmRestClient:
             return jobs[0].get("admin_comment", "") if jobs else ""
         except Exception:
             return ""
-
-    def set_job_admin_comment(self, job_id: str, comment: str) -> bool:
-        """Write admin_comment to a Slurm job via slurmrestd PATCH."""
-        try:
-            self._patch(
-                f"/slurm/{self.api_version}/job/{job_id}",
-                {"job": {"admin_comment": comment}},
-            )
-            return True
-        except Exception:
-            return False
 
     def list_nodes(self) -> list[dict]:
         data = self._get(f"/slurm/{self.api_version}/nodes")

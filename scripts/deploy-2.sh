@@ -11,7 +11,7 @@
 #   SKIP_IMPORT=1         Skip k3s ctr image import.
 #   SKIP_PLATFORM=1       Skip slurm-platform Helm deployment.
 #   SKIP_GPU_OPERATOR=1   Skip NVIDIA GPU Operator deployment.
-#   SKIP_DRA=1            Skip NVIDIA DRA driver deployment.
+#   SKIP_DRA=1            Reuse an installed NVIDIA DRA driver.
 #   SKIP_WAIT=1           Skip rollout/status waits after deployment.
 #   RL_IMAGE=...          Scheduler image tag; also used by the Helm release.
 #   VALUES_FILE=...       Base k3s values (defaults to chart/values-k3s.yaml).
@@ -49,7 +49,7 @@ DEFAULT_CONFIG_KEY="${DEFAULT_CONFIG_KEY:-default}"
 MPS_ROOT="${MPS_ROOT:-/run/nvidia/mps}"
 
 # NVIDIA DRA driver (docs/dra-migration.md) — replaces the device-plugin for
-# GPU/MPS on pools with useDra=true. Set SKIP_DRA=1 to opt out (device-plugin path).
+# GPU/MPS on pools with useDra=true.
 DRA_DRIVER_VERSION="${DRA_DRIVER_VERSION:-0.4.1}"
 SKIP_DRA="${SKIP_DRA:-0}"
 
@@ -82,6 +82,16 @@ check_prereqs() {
   require_cmd k3s
   [[ -r "$KUBECONFIG" ]] || fail "KUBECONFIG is not readable: $KUBECONFIG. Run scripts/deploy-1.sh first or set KUBECONFIG."
   run kubectl get nodes -o wide
+  if [[ "$SKIP_DRA" == "1" ]]; then
+    kubectl get deviceclass gpu.nvidia.com >/dev/null ||
+      fail "SKIP_DRA=1 requires an existing gpu.nvidia.com DeviceClass"
+    local gpu_devices
+    gpu_devices="$(kubectl get resourceslices -o \
+      'jsonpath={range .items[?(@.spec.driver=="gpu.nvidia.com")]}{.spec.devices[*].name}{end}')" ||
+      fail "SKIP_DRA=1 could not check NVIDIA DRA ResourceSlices"
+    [[ -n "$gpu_devices" ]] ||
+      fail "SKIP_DRA=1 requires an existing NVIDIA DRA driver advertising GPU devices"
+  fi
 }
 
 build_rl_image() {
@@ -195,7 +205,7 @@ install_gpu_operator() {
 # and must be enabled explicitly; ComputeDomains (multi-node NVLink) is off.
 install_dra_driver() {
   if [[ "$SKIP_DRA" == "1" ]]; then
-    warn "SKIP_DRA=1; skipping NVIDIA DRA driver deployment"
+    log "SKIP_DRA=1: reusing the installed NVIDIA DRA driver"
     return
   fi
   log "converging NVIDIA DRA driver $DRA_DRIVER_VERSION"
