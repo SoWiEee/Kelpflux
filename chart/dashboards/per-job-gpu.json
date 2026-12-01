@@ -6,14 +6,17 @@
   "version": 1,
   "refresh": "15s",
   "time": { "from": "now-3h", "to": "now" },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": ["10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "7d"]
+  },
   "timezone": "browser",
   "tags": ["slurm", "gpu", "dcgm", "otel", "per-job"],
   "editable": true,
   "graphTooltip": 1,
   "links": [
     {
-      "title": "GPU Utilisation (cluster-wide)",
+      "title": "GPU utilization (cluster-wide)",
       "url": "/d/slurm-k8s-gpu",
       "type": "link",
       "icon": "external link"
@@ -65,18 +68,18 @@
     {
       "id": 1,
       "type": "row",
-      "title": "Job context (lookup via Slurm CLI)",
+      "title": "Job context (Slurm lookup)",
       "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 },
       "collapsed": false
     },
     {
       "id": 2,
       "type": "text",
-      "title": "How to use this dashboard",
+      "title": "Workflow",
       "gridPos": { "x": 0, "y": 1, "w": 24, "h": 4 },
       "options": {
         "mode": "markdown",
-        "content": "1. **Find your job's worker node**: `squeue -j $job_id -o '%N'` (or check `sacct -j $job_id`)\n2. Pick that hostname in the **Worker node** dropdown above; leave **GPU index** as `All` unless you only want one device.\n3. Type the Slurm `job_id` in the textbox to populate the **Open Tempo trace** link panel below.\n4. The GPU panels show DCGM SM%/VRAM/copy-util/power/temp for the selected host across the time window — overlay your job's [start, end] times to read its profile.\n5. The provisioning-latency panel shows operator scale-up events; click any **exemplar dot** to jump into the OTel trace for that decision in Tempo."
+        "content": "1. Find the worker node: `squeue -j $job_id -o '%N'`.\n2. Select **Worker node** and **GPU index**; leave GPU index at `All` for the host view.\n3. Enter the Slurm `job_id` below to open its Tempo TraceQL search.\n4. Compare GPU utilization, VRAM, copy util, power, and temperature for the whole selected GPU across the job window; click p95 exemplar dots for operator spans."
       }
     },
     {
@@ -89,8 +92,8 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "SM Utilisation (%)",
-      "description": "DCGM_FI_DEV_GPU_UTIL — true streaming-multiprocessor busy percentage. Sustained < 40% suggests compute-bound bottlenecks elsewhere (data pipeline, all-reduce, ckpt I/O).",
+      "title": "GPU utilization (%)",
+      "description": "DCGM_FI_DEV_GPU_UTIL — device GPU utilization for the whole selected GPU across the chosen time window, not a per-process series. Sustained < 40% suggests bottlenecks elsewhere (data pipeline, all-reduce, ckpt I/O).",
       "gridPos": { "x": 0, "y": 6, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
@@ -110,7 +113,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "VRAM Used (MiB)",
+      "title": "VRAM used (MiB)",
       "description": "DCGM_FI_DEV_FB_USED — frame-buffer in use. Compare against device total for over/under-provisioning analysis.",
       "gridPos": { "x": 12, "y": 6, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -136,7 +139,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Memory Copy Util (%)",
+      "title": "Memory copy util (%)",
       "description": "DCGM_FI_DEV_MEM_COPY_UTIL — memory-controller busy ratio. High values during DDP all-reduce phases indicate bandwidth-bound training.",
       "gridPos": { "x": 0, "y": 14, "w": 8, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -152,7 +155,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Power Draw (W)",
+      "title": "Power draw (W)",
       "description": "DCGM_FI_DEV_POWER_USAGE — current board power. Useful for spotting throttling (sustained at TDP limit) or idle waste.",
       "gridPos": { "x": 8, "y": 14, "w": 8, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -191,7 +194,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Pool provisioning latency (p95) — click exemplar dot to open Tempo trace",
+      "title": "Provisioning p95 (click exemplars for trace)",
       "description": "slurm_operator_provisioning_latency_seconds_bucket — wall-clock seconds from scale_up_decision to pod readyReplicas reaching target, per pool. Exemplars carry the OTel traceID and link directly into Tempo so you can see the full submit → queue → running → provisioning span tree.",
       "gridPos": { "x": 0, "y": 22, "w": 24, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -211,7 +214,7 @@
     {
       "id": 11,
       "type": "text",
-      "title": "Open Tempo trace for job_id=$job_id",
+      "title": "Tempo trace for job_id=$job_id",
       "gridPos": { "x": 0, "y": 30, "w": 24, "h": 4 },
       "options": {
         "mode": "markdown",

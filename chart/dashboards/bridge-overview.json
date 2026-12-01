@@ -1,7 +1,7 @@
 {
   "uid": "slurm-bridge-overview",
   "title": "Slurm\u2194K8s Bridge Overview",
-  "description": "Slurm queue depth, worker replica counts, and scale event rate",
+  "description": "Bridge health at a glance: queue pressure, worker capacity, node state, and scheduler responsiveness.",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "30s",
@@ -9,7 +9,10 @@
     "from": "now-1h",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": ["10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "7d"]
+  },
   "timezone": "browser",
   "tags": ["slurm", "k8s"],
   "editable": true,
@@ -20,7 +23,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Pending Jobs",
+      "title": "Pending jobs",
+      "description": "Current Slurm jobs waiting for a worker.",
       "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -61,7 +65,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Running Jobs",
+      "title": "Running jobs",
+      "description": "Current Slurm jobs in the running state.",
       "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -101,7 +106,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "CPU Workers Ready",
+      "title": "CPU workers ready",
+      "description": "Ready CPU worker replicas available to Slurm.",
       "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -142,7 +148,8 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Scale-Ups 1h",
+      "title": "Scale-ups / 1h",
+      "description": "Operator scale-up events in the selected one-hour counter window.",
       "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -183,7 +190,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Queue Depth vs Worker Replicas",
+      "title": "Queue vs worker replicas",
+      "description": "Queue pressure compared with CPU and GPU worker capacity; use the legends to separate pools.",
       "gridPos": { "x": 0, "y": 4, "w": 24, "h": 9 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -251,7 +259,8 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Node States",
+      "title": "Node state",
+      "description": "Slurm nodes by current state: idle, allocated, or down.",
       "gridPos": { "x": 0, "y": 13, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -309,7 +318,8 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Scale Events /5m",
+      "title": "Scale events / 5m",
+      "description": "Scale-up and scale-down changes over the last five minutes.",
       "gridPos": { "x": 12, "y": 13, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -362,7 +372,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Resource Efficiency %",
+      "title": "Node efficiency (%)",
       "description": "Fraction of registered Slurm nodes that are actively running jobs. 100% = fully utilised; low values indicate over-provisioning.",
       "gridPos": { "x": 0, "y": 21, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -411,7 +421,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Scheduling Overhead (Queue Wait)",
+      "title": "Queue wait (s)",
       "description": "How long PENDING jobs have been waiting. High values suggest the autoscaler is too slow to react or max replicas cap is too low.",
       "gridPos": { "x": 12, "y": 21, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -452,7 +462,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Slurm Scheduler Cycle Time",
+      "title": "Scheduler cycle time (s)",
       "description": "Duration of the last and mean Slurm scheduling cycle. Spikes indicate slurmctld contention — correlates with OperatorPollSlow alert.",
       "gridPos": { "x": 0, "y": 29, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -505,7 +515,7 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Backfill Queue & Search Depth",
+      "title": "Backfill queue & search depth",
       "description": "How many jobs the backfill scheduler evaluated and how deep it searched. Low depth with long queue = backfill is giving up early.",
       "gridPos": { "x": 12, "y": 29, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },

@@ -1,12 +1,15 @@
 {
   "uid": "slurm-sla-efficiency",
   "title": "SLA & Efficiency",
-  "description": "End-to-end SLO metrics: resource utilisation, scheduling overhead, provisioning speed, and checkpoint-guard safety rate",
+  "description": "End-to-end SLO view: node efficiency, queue wait, provisioning speed, readiness, and checkpoint safety.",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "30s",
   "time": { "from": "now-1h", "to": "now" },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": ["10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "7d"]
+  },
   "timezone": "browser",
   "tags": ["slurm", "sla", "efficiency"],
   "editable": true,
@@ -17,7 +20,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Resource Efficiency",
+      "title": "Resource efficiency",
       "description": "Allocated nodes / total nodes. Low value = over-provisioned cluster.",
       "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -53,7 +56,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Oldest Queue Wait",
+      "title": "Oldest queue wait",
       "description": "How long the longest-waiting PENDING job has been queued. Measures scheduling overhead.",
       "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -89,7 +92,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Provisioning Latency p95",
+      "title": "Provisioning latency p95",
       "description": "95th percentile time from scale-up decision to all target pods becoming Ready.",
       "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -125,7 +128,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Checkpoint Guard Rate",
+      "title": "Checkpoint guard rate",
       "description": "% of scale-down attempts blocked by checkpoint guard. Higher = training jobs are being actively protected.",
       "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -160,7 +163,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Resource Efficiency Over Time",
+      "title": "Efficiency over time",
       "description": "Node utilisation and pod readiness ratio. Ideal: both lines near 100% during job runs, dropping quickly after.",
       "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -201,7 +204,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Scheduling Overhead (Queue Wait)",
+      "title": "Queue wait",
       "description": "Time PENDING jobs spend waiting before a worker becomes available. Spikes reveal under-provisioning or slow scale-up.",
       "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -242,7 +245,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Provisioning Latency Distribution",
+      "title": "Provisioning latency (p50/p95)",
       "description": "p50/p95 latency from scale-up decision to pods Ready. Directly measures K8s scheduling + container startup speed.",
       "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -290,7 +293,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Scale Decision Breakdown /5m",
+      "title": "Scale decisions / 5m",
       "description": "Every operator decision classified by outcome. The ratio of Blocked:Checkpoint to Scale Down reveals how often the safety guard is actively protecting jobs.",
       "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -346,7 +349,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Pod Ready Ratio by Pool",
+      "title": "Pod readiness by pool",
       "description": "readyReplicas / currentReplicas per pool. Values < 1.0 indicate pods still initialising — directly correlates with provisioning latency.",
       "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -388,7 +391,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Node Drain & Down State",
+      "title": "Node drain & down",
       "description": "DRAIN = node is being gracefully removed (no new jobs). DOWN = node is unreachable. Useful for correlating with scale-down events and recovery time.",
       "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },

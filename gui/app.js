@@ -63,19 +63,28 @@ const monitor = {
   pollTimer: null,
   pollPending: false,
   eventSource: null,
+  traceRequest: null,
+  traceJob: null,
 };
 
 dom.apiBase.value = monitor.apiBase;
-dom.apiLabel.textContent = `API base: ${monitor.apiBase}`;
+dom.apiLabel.textContent = `API 位址：${monitor.apiBase}`;
 dom.traceClose.addEventListener("click", () => dom.traceDialog.close());
+dom.traceDialog.addEventListener("close", () => {
+  if (dom.traceDialog.open) return;
+  monitor.traceRequest?.abort();
+  restoreTraceFocus(monitor.traceJob);
+  monitor.traceJob = null;
+});
 
 dom.apiForm.addEventListener("submit", (event) => {
   event.preventDefault();
   monitor.apiBase = normaliseApiBase(dom.apiBase.value);
   dom.apiBase.value = monitor.apiBase;
   localStorage.setItem(API_STORAGE_KEY, monitor.apiBase);
-  dom.apiLabel.textContent = `API base: ${monitor.apiBase}`;
+  dom.apiLabel.textContent = `API 位址：${monitor.apiBase}`;
   monitor.loaded = false;
+  monitor.boardRendered = false;
   monitor.jobs = [];
   renderLoading();
   connectEvents();
@@ -131,7 +140,7 @@ async function poll() {
       cache: "no-store",
       headers: { Accept: "application/json" },
     });
-    if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`API 回應 HTTP ${response.status}。`);
 
     const payload = await response.json();
     const rawJobs = extractJobs(payload);
@@ -144,8 +153,8 @@ async function poll() {
     dom.errorNotice.hidden = true;
     dom.staleNotice.hidden = true;
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown API error";
-    setConnection("error", "離線");
+    const message = error instanceof TypeError ? "請確認 API 位址與網路連線。" : error.message;
+    setConnection("error", monitor.loaded ? "資料暫停更新" : "連線失敗");
     dom.errorMessage.textContent = message;
     dom.errorNotice.hidden = false;
     dom.staleNotice.hidden = !monitor.loaded;
@@ -378,6 +387,7 @@ function dateValue(raw, keys) {
 }
 
 function render(payload) {
+  const focusedTrace = document.activeElement.dataset.traceJob;
   renderSummary(monitor.jobs);
   renderFlow(monitor.jobs, payload?.nodes);
   renderRows(monitor.jobs);
@@ -385,11 +395,13 @@ function render(payload) {
   renderScheduler(payload?.scheduler);
   renderQueueMetrics(payload?.queue_metrics);
   renderGpuMetrics(payload?.gpu_metrics);
+  restoreTraceFocus(focusedTrace);
 
   const jobNodes = new Set(monitor.jobs.map((job) => job.node).filter(Boolean));
   const gpusByNode = new Map();
-  monitor.jobs.filter((job) => job.node).forEach((job) => {
-    gpusByNode.set(job.node, Math.max(gpusByNode.get(job.node) ?? 0, job.gpu.count));
+  monitor.jobs.filter((job) => job.node && job.state !== "PENDING").forEach((job) => {
+    const count = job.gpu.count || Number(job.mpsAllocated > 0);
+    gpusByNode.set(job.node, Math.max(gpusByNode.get(job.node) ?? 0, count));
   });
   const jobGpus = [...gpusByNode.values()].reduce((total, count) => total + count, 0);
   dom.nodeCount.textContent = `${jobNodes.size} 個節點`;
@@ -442,16 +454,18 @@ function normaliseGpuNodes(rawNodes, jobs) {
       name: textValue(node.name ?? node.node_name ?? node.NodeName),
       state: textValue(node.state ?? node.State) || "UNKNOWN",
       capacity: numberOrNull(node.mps_capacity ?? node.capacity) ?? 0,
-      allocated: numberOrNull(node.mps_allocated ?? node.allocated) ?? 0,
+      allocated: numberOrNull(node.mps_allocated ?? node.allocated),
       gpuMetrics: Array.isArray(node.gpu_metrics) ? node.gpu_metrics : [],
     }))
     .filter((node) => node.name && (node.capacity > 0 || node.gpuMetrics.length || node.name.includes("-gpu-")));
-  if (nodes.length) return nodes;
-  return [...new Set(jobs.map((job) => job.node).filter(Boolean))].map((name) => ({
+  if (Array.isArray(rawNodes)) return nodes;
+  const gpuJobs = jobs.filter((job) => job.node && job.state !== "PENDING"
+    && (job.gpu.count > 0 || job.mpsAllocated !== null || job.node.includes("-gpu-")));
+  return [...new Set(gpuJobs.map((job) => job.node))].map((name) => ({
     name,
-    state: "ALLOCATED",
+    state: "",
     capacity: 100,
-    allocated: mpsSummary(jobs.filter((job) => job.node === name), "mpsAllocated") ?? 0,
+    allocated: mpsSummary(gpuJobs.filter((job) => job.node === name), "mpsAllocated"),
     gpuMetrics: [],
   }));
 }
@@ -459,7 +473,7 @@ function normaliseGpuNodes(rawNodes, jobs) {
 function renderNodeBoard(nodes, jobs) {
   dom.nodeBoard.replaceChildren();
   if (!nodes.length) {
-    dom.nodeBoard.append(stageEmpty("尚未取得 GPU node 狀態"));
+    dom.nodeBoard.append(stageEmpty("目前沒有可顯示的 GPU 節點"));
     return;
   }
   nodes.forEach((node) => {
@@ -477,9 +491,11 @@ function renderNodeBoard(nodes, jobs) {
     const capacity = document.createElement("div");
     capacity.className = "node-capacity";
     const state = document.createElement("span");
-    state.textContent = nodeStateLabel(node.state);
+    state.textContent = nodeStateLabel(node.state) || "狀態未回報";
     const usage = document.createElement("strong");
-    usage.textContent = `${formatNumber(node.allocated)} / ${formatNumber(node.capacity || 100)}%`;
+    usage.textContent = node.allocated === null || !node.capacity
+      ? "配置量未回報"
+      : `${formatNumber(node.allocated)} / ${formatNumber(node.capacity)}%`;
     capacity.append(state, usage);
     header.append(identity, capacity);
 
@@ -495,23 +511,27 @@ function renderNodeBoard(nodes, jobs) {
     }
     const allocations = document.createElement("div");
     allocations.className = "allocation-grid";
-    assigned.forEach((job) => allocations.append(allocationBlock(job, node.name)));
+    const mpsJobs = assigned.filter((job) => job.mpsAllocated > 0);
+    mpsJobs.forEach((job) => allocations.append(allocationBlock(job, node.name)));
     track.append(slots, allocations);
     lane.append(header, track);
-    if (!assigned.length) lane.append(stageEmpty("100% MPS 可用", "node-empty"));
+    if (!assigned.length) lane.append(stageEmpty("目前無工作", "node-empty"));
+    if (mpsJobs.length < assigned.length) {
+      lane.append(stageEmpty(`${assigned.length - mpsJobs.length} 個工作無 MPS 配置量`, "node-empty"));
+    }
     dom.nodeBoard.append(lane);
   });
 }
 
 function allocationBlock(job, nodeName) {
-  const allocated = job.mpsAllocated ?? job.mpsRequested ?? 25;
+  const allocated = job.mpsAllocated;
   const slots = Math.max(1, Math.min(4, Math.ceil(allocated / 25)));
   const previousNode = monitor.placements.get(job.id);
   const isDispatched = monitor.boardRendered && previousNode !== nodeName;
   const block = document.createElement("article");
   block.className = `allocation-job${isDispatched ? " is-dispatched" : ""}`;
   block.style.gridColumn = `span ${slots}`;
-  block.setAttribute("aria-label", `工作 ${job.id} 已配置至 ${nodeName}，使用 ${allocated}% MPS`);
+  block.setAttribute("aria-label", `工作 ${job.id} 已分配至 ${nodeName}，配置 ${allocated}% MPS`);
   attachJobTooltip(block, job);
   const id = document.createElement("strong");
   id.textContent = `#${job.id}`;
@@ -530,7 +550,7 @@ function stageEmpty(message, className = "stage-empty") {
 
 function gpuDisplayName(nodeName) {
   const match = /gpu-([^-]+)-/i.exec(nodeName);
-  if (!match) return "GPU Node";
+  if (!match) return "GPU 節點";
   return match[1].replace(/^rtx/i, "RTX ").toUpperCase();
 }
 
@@ -539,7 +559,7 @@ function nodeStateLabel(value) {
   return {
     IDLE: "可用",
     MIXED: "部分使用",
-    ALLOCATED: "已滿載",
+    ALLOCATED: "已分配",
     COMPLETING: "工作結束中",
     DOWN: "離線",
     FUTURE: "未啟用",
@@ -611,7 +631,7 @@ function renderGpuMetrics(metrics) {
     node.textContent = metric.node || "尚未提供節點";
     const stats = document.createElement("dl");
     stats.className = "gpu-stats";
-    addGpuStat(stats, "SM", metric.gpu_util_percent, "%");
+    addGpuStat(stats, "GPU 使用率", metric.gpu_util_percent, "%");
     addGpuStat(stats, "VRAM", metric.vram_percent, "%");
     addGpuStat(stats, "功耗", metric.power_w, " W");
     addGpuStat(stats, "溫度", metric.temperature_c, " °C");
@@ -644,7 +664,7 @@ function renderSummary(jobs) {
   dom.pendingJobs.closest(".summary-card").classList.toggle("is-active", pending > 0);
   dom.runningJobs.closest(".summary-card").classList.toggle("is-active", running > 0);
   dom.requestedMps.textContent = requested === null ? "--" : `${formatNumber(requested)}%`;
-  dom.mpsMeta.textContent = requested === null ? "尚未回報需求量" : "所有工作合計（MPS 百分比總和）";
+  dom.mpsMeta.textContent = requested === null ? "尚未回報需求量" : "活動工作的需求總和";
   dom.allocatedMps.textContent = allocated === null ? "--" : `${formatNumber(allocated)}%`;
 }
 
@@ -717,6 +737,7 @@ function traceCell(job) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "trace-link";
+  button.dataset.traceJob = job.id;
   button.textContent = "查看追蹤";
   button.title = `查看工作 ${job.id} 的分散式追蹤`;
   button.addEventListener("click", () => openTrace(job));
@@ -724,7 +745,17 @@ function traceCell(job) {
   return tableCell;
 }
 
+function restoreTraceFocus(jobId) {
+  if (!jobId) return;
+  [...document.querySelectorAll(".trace-link")]
+    .find((button) => button.dataset.traceJob === jobId)?.focus({ preventScroll: true });
+}
+
 async function openTrace(job) {
+  monitor.traceRequest?.abort();
+  const request = new AbortController();
+  monitor.traceRequest = request;
+  monitor.traceJob = job.id;
   dom.traceTitle.textContent = `工作 #${job.id} 追蹤`;
   const context = [job.name, job.partition, job.node, job.mpsAllocated !== null ? `${job.mpsAllocated}% MPS` : ""];
   dom.traceContext.textContent = context.filter(Boolean).join(" · ");
@@ -733,9 +764,11 @@ async function openTrace(job) {
   dom.traceList.replaceChildren();
   dom.traceDialog.showModal();
   try {
-    const response = await fetch(`${monitor.apiBase}/traces/${job.traceId}`, { cache: "no-store" });
+    const apiRoot = monitor.apiBase.replace(/\/jobs$/i, "");
+    const response = await fetch(`${apiRoot}/traces/${job.traceId}`, { cache: "no-store", signal: request.signal });
     if (!response.ok) throw new Error(`Tempo 回應 ${response.status}`);
     const payload = await response.json();
+    if (request.signal.aborted) return;
     const spans = (payload.batches || []).flatMap((batch) => {
       const service = (batch.resource?.attributes || []).find((item) => item.key === "service.name")?.value?.stringValue || "未知服務";
       return (batch.scopeSpans || []).flatMap((scope) => (scope.spans || []).map((span) => ({ ...span, service })));
@@ -744,7 +777,7 @@ async function openTrace(job) {
       dom.traceStatus.textContent = "尚無追蹤片段；工作執行中時，資料可能尚未寫入。";
       return;
     }
-    dom.traceStatus.textContent = `${spans.length} 個追蹤階段`;
+    dom.traceStatus.textContent = `${spans.length} 筆追蹤紀錄`;
     for (const span of spans) {
       const item = document.createElement("li");
       const heading = document.createElement("strong");
@@ -755,8 +788,10 @@ async function openTrace(job) {
       item.append(heading, detail);
       dom.traceList.append(item);
     }
-  } catch (error) {
-    dom.traceStatus.textContent = `無法取得追蹤：${error.message}`;
+  } catch {
+    if (!request.signal.aborted) {
+      dom.traceStatus.textContent = "目前無法載入追蹤。請稍後重新開啟。";
+    }
   }
 }
 
@@ -821,7 +856,7 @@ function tooltipRow(label, value) {
 function renderLoading() {
   dom.pendingStageCount.textContent = "--";
   dom.pendingStream.replaceChildren(stageEmpty("正在取得工作佇列"));
-  dom.nodeBoard.replaceChildren(stageEmpty("正在取得 GPU node 狀態"));
+  dom.nodeBoard.replaceChildren(stageEmpty("正在讀取 GPU 節點狀態"));
   dom.jobDetailCount.textContent = "--";
   dom.historyCount.textContent = "--";
   dom.historyBody.replaceChildren();
@@ -835,7 +870,7 @@ function renderLoading() {
   const row = document.createElement("tr");
   row.className = "placeholder-row";
   const tableCell = document.createElement("td");
-  tableCell.colSpan = 6;
+  tableCell.colSpan = 7;
   tableCell.textContent = "正在連線至工作佇列。";
   row.append(tableCell);
   dom.jobsBody.append(row);
@@ -844,7 +879,7 @@ function renderLoading() {
 function renderError() {
   dom.pendingStageCount.textContent = "--";
   dom.pendingStream.replaceChildren(stageEmpty("工作佇列目前無法使用"));
-  dom.nodeBoard.replaceChildren(stageEmpty("GPU node 狀態目前無法使用"));
+  dom.nodeBoard.replaceChildren(stageEmpty("無法讀取 GPU 節點狀態"));
   dom.jobDetailCount.textContent = "--";
   dom.historyCount.textContent = "--";
   dom.historyBody.replaceChildren();
@@ -858,7 +893,7 @@ function renderError() {
   const row = document.createElement("tr");
   row.className = "placeholder-row";
   const tableCell = document.createElement("td");
-  tableCell.colSpan = 6;
+  tableCell.colSpan = 7;
   tableCell.textContent = "請檢查 API 位址或重新連線後端。";
   row.append(tableCell);
   dom.jobsBody.append(row);
@@ -938,7 +973,7 @@ function formatNumber(value) {
 }
 
 function formatDate(date) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("zh-TW", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -958,7 +993,7 @@ function formatDuration(value) {
 }
 
 function formatClock(date) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("zh-TW", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",

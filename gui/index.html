@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark light">
+    <meta name="color-scheme" content="dark">
     <title>Kelpflux | 工作監控</title>
     <link rel="stylesheet" href="styles.css">
     <script defer src="app.js"></script>
@@ -34,9 +34,8 @@
           <div class="data-boundary">
             <button type="button" aria-label="資料使用範圍" aria-describedby="data-boundary-tooltip"><svg class="ui-icon" aria-hidden="true"><use href="#icon-alert"/></svg></button>
             <div class="data-boundary-popover" id="data-boundary-tooltip" role="tooltip">
-              <strong>資料使用範圍</strong>
-              <p>配置量與實際使用量分開呈現。Job VRAM 依 PID 明確歸屬；MPS 會合併 client kernel，因此 SM 顯示該 GPU 的共享即時值，不會當成單一工作的使用率。</p>
-              <span>不會用 Slurm 配置量推測實際使用率。</span>
+              <strong>GPU 指標的資料範圍</strong>
+              <p>MPS 是 Slurm 配置的 GPU 份額。工作 VRAM 依程序歸屬，MPS 模式下的 SM 使用率為整張 GPU 的共享數值。</p>
             </div>
           </div>
           <div class="connection-status" aria-live="polite">
@@ -53,17 +52,16 @@
           <form class="api-form" id="api-form">
             <label for="api-base">API 位址</label>
             <div class="api-entry">
-              <input id="api-base" name="api-base" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="/api 或 https://gateway.example/slurm/v0.0.39">
+              <input id="api-base" name="api-base" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="/api">
               <button type="submit">套用</button>
             </div>
-            <p class="control-hint">排程狀態變更時即時更新，並每 4 秒校正完整資料。</p>
           </form>
-          <button class="refresh-button" id="refresh-button" type="button">立即更新</button>
+          <button class="refresh-button" id="refresh-button" type="button">更新</button>
         </section>
 
         <section class="summary-grid" aria-label="佇列摘要">
           <article class="summary-card summary-card--total">
-            <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-layers"/></svg>工作總數</p>
+            <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-layers"/></svg>活動工作</p>
             <p class="summary-value" id="total-jobs">--</p>
             <p class="summary-meta" id="total-meta">等待 API</p>
           </article>
@@ -71,18 +69,16 @@
             <svg class="card-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" rx="4" pathLength="100"/></svg>
             <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-activity"/></svg>執行中</p>
             <p class="summary-value" id="running-jobs">--</p>
-            <p class="summary-meta">目前執行的工作</p>
           </article>
           <article class="summary-card summary-card--pending">
             <svg class="card-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" rx="4" pathLength="100"/></svg>
             <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg>等待中</p>
             <p class="summary-value" id="pending-jobs">--</p>
-            <p class="summary-meta">排隊等待的工作</p>
           </article>
           <article class="summary-card summary-card--mps">
-            <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-gauge"/></svg>工作要求的 GPU 分享量</p>
+            <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-gauge"/></svg>MPS 需求</p>
             <p class="summary-value" id="requested-mps">--</p>
-            <p class="summary-meta" id="mps-meta">所有工作合計（MPS 百分比總和）</p>
+            <p class="summary-meta" id="mps-meta">活動工作的需求總和</p>
           </article>
         </section>
 
@@ -90,18 +86,17 @@
           <article class="queue-panel panel">
             <div class="panel-heading">
               <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-workflow"/></svg>即時排程流向</h2>
-              <span class="poll-chip"><span class="pulse-ring" aria-hidden="true"></span>更新中</span>
             </div>
 
             <div class="notice notice--error" id="error-notice" role="alert" hidden>
-              <strong>後端無法連線。</strong>
+              <strong>無法更新監控資料。</strong>
               <span id="error-message">目前無法載入工作佇列。</span>
             </div>
             <div class="notice notice--stale" id="stale-notice" role="status" hidden>
               API 重連中，先顯示上一次成功取得的資料。
             </div>
 
-            <div class="queue-visual" id="queue-visual" aria-live="polite">
+            <div class="queue-visual" id="queue-visual">
               <section class="pending-stage" aria-labelledby="pending-stage-title">
                 <div class="stage-heading">
                   <h3 id="pending-stage-title">等待排程</h3>
@@ -112,10 +107,10 @@
                 </div>
               </section>
 
-              <div class="dispatch-bridge" aria-hidden="true">
-                <span>DRL 排序</span>
-                <i></i>
-                <span>Slurm 配置</span>
+              <div class="dispatch-bridge" id="dispatch-bridge">
+                <span>工作佇列</span>
+                <i aria-hidden="true"></i>
+                <span>Slurm 分配</span>
               </div>
 
               <section class="node-stage" aria-labelledby="node-stage-title">
@@ -124,14 +119,14 @@
                   <span class="slot-legend"><i aria-hidden="true"></i>25% MPS</span>
                 </div>
                 <div class="node-board" id="node-board">
-                  <div class="stage-empty">正在取得 GPU node 狀態</div>
+                  <div class="stage-empty">正在讀取 GPU 節點狀態</div>
                 </div>
               </section>
             </div>
 
             <details class="job-details">
               <summary>工作明細 <span id="job-detail-count">0</span></summary>
-              <div class="table-wrap">
+              <div class="table-wrap" tabindex="0" role="region" aria-label="活動工作表格">
                 <table>
                   <caption class="sr-only">目前 Slurm 工作佇列與資源配置</caption>
                   <thead>
@@ -156,7 +151,7 @@
 
             <details class="job-history" open>
               <summary>最近完成 <span id="history-count">0</span></summary>
-              <div class="table-wrap">
+              <div class="table-wrap" tabindex="0" role="region" aria-label="最近完成工作表格">
                 <table class="history-table">
                   <caption class="sr-only">最近 24 小時完成的 Slurm 工作紀錄</caption>
                   <thead>
@@ -223,10 +218,10 @@
             </section>
             <section class="panel gpu-panel">
               <div class="panel-heading panel-heading--compact">
-                <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-gpu"/></svg>GPU 使用率</h2>
+                <h2><svg class="ui-icon" aria-hidden="true"><use href="#icon-gpu"/></svg>GPU 即時用量</h2>
               </div>
               <div class="gpu-metrics" id="gpu-metrics">
-                <div class="gpu-empty">尚未提供 GPU telemetry</div>
+                <div class="gpu-empty">等待 GPU 用量資料</div>
               </div>
             </section>
             <details class="panel rail-panel toggle-panel">
@@ -236,7 +231,7 @@
               </summary>
               <dl class="signal-list">
                 <div>
-                  <dt>快照年齡</dt>
+                  <dt>距上次快照更新</dt>
                   <dd id="scheduler-age">尚未提供</dd>
                 </div>
                 <div>
@@ -255,16 +250,13 @@
 
       <footer class="footer">
         <span>Kelpflux 監控</span>
-        <span id="api-label">API base: /api</span>
+        <span id="api-label">API 位址：/api</span>
       </footer>
     </div>
     <div class="job-tooltip" id="job-tooltip" role="tooltip" hidden></div>
     <dialog class="trace-dialog" id="trace-dialog" aria-labelledby="trace-title">
       <div class="trace-heading">
-        <div>
-          <span class="trace-eyebrow">分散式追蹤</span>
-          <h2 id="trace-title">工作追蹤</h2>
-        </div>
+        <h2 id="trace-title">工作追蹤</h2>
         <button class="trace-close" id="trace-close" type="button" aria-label="關閉追蹤視窗" title="關閉">&times;</button>
       </div>
       <p class="trace-context" id="trace-context"></p>

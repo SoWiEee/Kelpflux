@@ -1,7 +1,7 @@
 {
   "uid": "slurm-k8s-operator",
   "title": "K8s Elastic Operator",
-  "description": "Operator scaling decisions, replica counts, poll duration, and skipped decisions",
+  "description": "Elastic operator health: scale actions, poll latency, provisioning, and worker readiness.",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "30s",
@@ -9,7 +9,10 @@
     "from": "now-1h",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": ["10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "7d"]
+  },
   "timezone": "browser",
   "tags": ["slurm", "operator"],
   "editable": true,
@@ -20,7 +23,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Total Scale-Ups",
+      "title": "Scale-ups (total)",
+      "description": "Cumulative scale-up actions emitted by the operator.",
       "gridPos": { "x": 0, "y": 0, "w": 8, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -61,7 +65,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Total Scale-Downs",
+      "title": "Scale-downs (total)",
+      "description": "Cumulative scale-down actions emitted by the operator.",
       "gridPos": { "x": 8, "y": 0, "w": 8, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -102,7 +107,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Checkpoint Guard Blocks",
+      "title": "Checkpoint guard blocks",
+      "description": "Cumulative scale-downs held to protect an active checkpoint.",
       "gridPos": { "x": 16, "y": 0, "w": 8, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -143,7 +149,8 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "Replicas by Pool",
+      "title": "Replicas by pool",
+      "description": "Current operator target replicas split by worker pool.",
       "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -191,7 +198,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Poll Loop Duration p95",
+      "title": "Poll duration p95",
+      "description": "95th percentile duration of the operator reconciliation loop.",
       "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -240,7 +248,8 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Skipped Decisions /5m",
+      "title": "Skipped decisions / 5m",
+      "description": "Operator decisions skipped in the last five minutes, grouped by pool and reason.",
       "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {
@@ -288,7 +297,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Provisioning Latency (scale-up → pods Ready)",
+      "title": "Provisioning latency (p50/p95)",
       "description": "How long it takes for pods to become Ready after the operator issues a scale-up patch. p95 is the key SLO indicator.",
       "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -336,7 +345,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Pod Ready Ratio by Pool",
+      "title": "Pod readiness by pool",
       "description": "readyReplicas / currentReplicas. A dip below 1.0 during a scale-up reveals the provisioning window.",
       "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },

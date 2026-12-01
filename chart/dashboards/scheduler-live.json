@@ -1,7 +1,7 @@
 {
   "uid": "slurm-scheduler-live",
   "title": "Scheduler Live Resource View",
-  "description": "Visual operational view for Slurm queue, DSAC decisions, MPS slots, GPU use, and worker capacity.",
+  "description": "Live scheduler view: queue pressure, DSAC decisions, snapshot freshness, MPS capacity, GPU state, and worker readiness.",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "10s",
@@ -9,7 +9,10 @@
     "from": "now-1h",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": ["10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "7d"]
+  },
   "timezone": "browser",
   "tags": [
     "slurm",
@@ -25,7 +28,8 @@
     {
       "id": 1,
       "type": "text",
-      "title": "Resource Flow",
+      "title": "Scheduler path",
+      "description": "Static map of the scheduling path; the metrics below refresh from Prometheus.",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -33,14 +37,15 @@
         "h": 5
       },
       "options": {
-        "mode": "html",
-        "content": "\n<div style='display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:Inter,Arial,sans-serif;'>\n  <div style='flex:1;padding:14px;border:1px solid #64748b;border-radius:8px;background:#0f172a;color:#e2e8f0;text-align:center;'><div style='font-size:20px;'>Submit</div><div>sbatch job enters Slurm</div></div>\n  <div style='font-size:28px;color:#94a3b8;'>\u2192</div>\n  <div style='flex:1;padding:14px;border:1px solid #2563eb;border-radius:8px;background:#172554;color:#dbeafe;text-align:center;'><div style='font-size:20px;'>DSAC</div><div>selects job / node / GPU</div></div>\n  <div style='font-size:28px;color:#94a3b8;'>\u2192</div>\n  <div style='flex:1;padding:14px;border:1px solid #16a34a;border-radius:8px;background:#052e16;color:#dcfce7;text-align:center;'><div style='font-size:20px;'>Priority</div><div>boost applied to queue</div></div>\n  <div style='font-size:28px;color:#94a3b8;'>\u2192</div>\n  <div style='flex:1;padding:14px;border:1px solid #ca8a04;border-radius:8px;background:#422006;color:#fef3c7;text-align:center;'><div style='font-size:20px;'>Workers</div><div>CPU / GPU / MPS slots run jobs</div></div>\n</div>\n"
+        "mode": "markdown",
+        "content": "**Submit -> DSAC -> workers**  \nDSAC ranks pending jobs and updates priority. Slurm picks nodes for ordinary jobs; a separate controller places held jobs."
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Pending Jobs",
+      "title": "Pending",
+      "description": "Jobs waiting for a schedulable worker.",
       "gridPos": {
         "x": 0,
         "y": 5,
@@ -61,8 +66,8 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "value",
+        "graphMode": "none",
         "justifyMode": "auto"
       },
       "fieldConfig": {
@@ -103,7 +108,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Running Jobs",
+      "title": "Running",
+      "description": "Jobs currently in the running state.",
       "gridPos": {
         "x": 4,
         "y": 5,
@@ -124,8 +130,8 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "value",
+        "graphMode": "none",
         "justifyMode": "auto"
       },
       "fieldConfig": {
@@ -166,7 +172,8 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Oldest Wait",
+      "title": "Oldest wait",
+      "description": "Age of the longest-waiting pending job.",
       "gridPos": {
         "x": 8,
         "y": 5,
@@ -187,8 +194,8 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "value",
+        "graphMode": "none",
         "justifyMode": "auto"
       },
       "fieldConfig": {
@@ -229,7 +236,8 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "DSAC Live Mode",
+      "title": "Mode",
+      "description": "Live or shadow mode. Shadow mode records decisions without applying the boost.",
       "gridPos": {
         "x": 12,
         "y": 5,
@@ -250,8 +258,8 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "value",
+        "graphMode": "none",
         "justifyMode": "auto"
       },
       "fieldConfig": {
@@ -300,7 +308,8 @@
     {
       "id": 6,
       "type": "stat",
-      "title": "Last Priority Boost",
+      "title": "Last boost",
+      "description": "Most recent boost value emitted by the scheduler.",
       "gridPos": {
         "x": 16,
         "y": 5,
@@ -321,8 +330,8 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "value",
+        "graphMode": "none",
         "justifyMode": "auto"
       },
       "fieldConfig": {
@@ -363,7 +372,9 @@
     {
       "id": 7,
       "type": "stat",
-      "title": "Snapshot Age",
+      "title": "Snapshot age",
+      "description": "Age of the scheduler resource snapshot. A rising value means DSAC is using stale state.",
+      "timeFrom": "5m",
       "gridPos": {
         "x": 20,
         "y": 5,
@@ -384,8 +395,8 @@
         },
         "orientation": "auto",
         "textMode": "auto",
-        "colorMode": "background",
-        "graphMode": "area",
+        "colorMode": "value",
+        "graphMode": "none",
         "justifyMode": "auto"
       },
       "fieldConfig": {
@@ -426,7 +437,8 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Queue Depth and Wait",
+      "title": "Queue depth & oldest wait",
+      "description": "Pending/running counts share the left axis; oldest wait is shown in minutes on the right axis.",
       "gridPos": {
         "x": 0,
         "y": 9,
@@ -469,7 +481,24 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "oldest wait min"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "m"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -492,7 +521,8 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "DSAC Decisions",
+      "title": "DSAC decisions / 5m",
+      "description": "Decision outcomes over the last five minutes: selected, no boost, and abstain.",
       "gridPos": {
         "x": 12,
         "y": 9,
@@ -559,7 +589,8 @@
     {
       "id": 10,
       "type": "stat",
-      "title": "Last DSAC Action",
+      "title": "Last DSAC placement",
+      "description": "Indices of the last job, node, and GPU selected by DSAC.",
       "gridPos": {
         "x": 0,
         "y": 17,
@@ -623,7 +654,8 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "DSAC Confidence Signals",
+      "title": "DSAC policy signals",
+      "description": "Policy value and entropy; use together to spot uncertain decisions.",
       "gridPos": {
         "x": 8,
         "y": 17,
@@ -684,7 +716,8 @@
     {
       "id": 12,
       "type": "gauge",
-      "title": "Free MPS Slots in Snapshot",
+      "title": "Free MPS slots",
+      "description": "Available MPS capacity in the scheduler snapshot. This is not GPU utilization or VRAM usage.",
       "gridPos": {
         "x": 16,
         "y": 17,
@@ -747,7 +780,8 @@
     {
       "id": 13,
       "type": "timeseries",
-      "title": "GPU Utilization and VRAM",
+      "title": "GPU utilization & VRAM used (%)",
+      "description": "Separate series for device GPU utilization and frame-buffer used percentage; neither is MPS capacity.",
       "gridPos": {
         "x": 0,
         "y": 22,
@@ -796,12 +830,12 @@
       "targets": [
         {
           "expr": "DCGM_FI_DEV_GPU_UTIL",
-          "legendFormat": "{{Hostname}} gpu={{gpu}} util",
+          "legendFormat": "{{Hostname}} gpu={{gpu}} GPU util %",
           "refId": "A"
         },
         {
           "expr": "DCGM_FI_DEV_FB_USED / clamp_min(DCGM_FI_DEV_FB_TOTAL, 1) * 100",
-          "legendFormat": "{{Hostname}} gpu={{gpu}} vram",
+          "legendFormat": "{{Hostname}} gpu={{gpu}} VRAM used %",
           "refId": "B"
         }
       ]
@@ -809,7 +843,8 @@
     {
       "id": 14,
       "type": "timeseries",
-      "title": "Worker Replicas and Ready Ratio",
+      "title": "Worker replicas & ready ratio",
+      "description": "Replica count and readiness ratio per worker pool; readiness is a 0..1 ratio.",
       "gridPos": {
         "x": 12,
         "y": 22,
@@ -852,7 +887,32 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "ready ratio$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -870,7 +930,8 @@
     {
       "id": 15,
       "type": "table",
-      "title": "Live Signal Summary",
+      "title": "Live signals",
+      "description": "Instant values for queue, latest boost, MPS capacity, and worker replicas.",
       "gridPos": {
         "x": 0,
         "y": 30,

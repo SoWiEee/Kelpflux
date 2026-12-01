@@ -2,10 +2,16 @@
   "schemaVersion": 39,
   "title": "Node / Host (node-exporter)",
   "uid": "node-host",
+  "description": "Host CPU, memory, load, filesystem, network, and exporter health for the selected node(s).",
   "tags": ["host", "node-exporter"],
   "timezone": "browser",
   "refresh": "30s",
   "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {
+    "refresh_intervals": ["10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "7d"]
+  },
+  "graphTooltip": 1,
   "templating": {
     "list": [
       {
@@ -21,7 +27,8 @@
   },
   "panels": [
     {
-      "id": 1, "type": "timeseries", "title": "CPU Usage (%)",
+      "id": 1, "type": "timeseries", "title": "CPU usage (%)",
+      "description": "Average host CPU busy percentage for the selected node(s).",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
@@ -30,7 +37,8 @@
         "legendFormat": "{{instance}}" } ]
     },
     {
-      "id": 2, "type": "timeseries", "title": "Memory Used (%)",
+      "id": 2, "type": "timeseries", "title": "Memory used (%)",
+      "description": "Host memory used after subtracting available memory.",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
@@ -39,7 +47,7 @@
         "legendFormat": "{{instance}}" } ]
     },
     {
-      "id": 3, "type": "timeseries", "title": "Load Average (1m)",
+      "id": 3, "type": "timeseries", "title": "Load average (1m)",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
@@ -48,7 +56,7 @@
         "legendFormat": "{{instance}}" } ]
     },
     {
-      "id": 4, "type": "timeseries", "title": "Root Filesystem Used (%)",
+      "id": 4, "type": "timeseries", "title": "Root filesystem used (%)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
@@ -57,7 +65,7 @@
         "legendFormat": "{{instance}}" } ]
     },
     {
-      "id": 5, "type": "timeseries", "title": "Network Receive (B/s)",
+      "id": 5, "type": "timeseries", "title": "Network receive (B/s)",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "Bps" } },
@@ -66,7 +74,7 @@
         "legendFormat": "{{instance}}" } ]
     },
     {
-      "id": 6, "type": "timeseries", "title": "Network Transmit (B/s)",
+      "id": 6, "type": "timeseries", "title": "Network transmit (B/s)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "Bps" } },
@@ -76,6 +84,7 @@
     },
     {
       "id": 7, "type": "stat", "title": "Uptime (h)",
+      "description": "Hours since the selected host booted.",
       "gridPos": { "h": 6, "w": 12, "x": 0, "y": 24 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "h", "decimals": 1 } },
@@ -84,7 +93,8 @@
         "legendFormat": "{{instance}}" } ]
     },
     {
-      "id": 8, "type": "stat", "title": "node-exporter up",
+      "id": 8, "type": "stat", "title": "Exporter up",
+      "description": "1 means the node-exporter scrape is healthy; 0 means the target is down.",
       "gridPos": { "h": 6, "w": 12, "x": 12, "y": 24 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "mappings": [
