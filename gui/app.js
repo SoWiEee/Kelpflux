@@ -17,6 +17,7 @@ const dom = {
   staleNotice: document.querySelector("#stale-notice"),
   jobsBody: document.querySelector("#jobs-body"),
   pendingStream: document.querySelector("#pending-stream"),
+  pendingToggle: document.querySelector("#pending-toggle"),
   pendingStageCount: document.querySelector("#pending-stage-count"),
   nodeBoard: document.querySelector("#node-board"),
   jobDetailCount: document.querySelector("#job-detail-count"),
@@ -386,6 +387,13 @@ function dateValue(raw, keys) {
   return null;
 }
 
+const dataBoundary = document.querySelector(".data-boundary");
+dataBoundary.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") dataBoundary.classList.add("is-dismissed");
+});
+dataBoundary.addEventListener("pointerenter", () => dataBoundary.classList.remove("is-dismissed"));
+dataBoundary.addEventListener("focusin", () => dataBoundary.classList.remove("is-dismissed"));
+
 function render(payload) {
   const focusedTrace = document.activeElement.dataset.traceJob;
   renderSummary(monitor.jobs);
@@ -420,14 +428,24 @@ function renderFlow(jobs, rawNodes) {
   monitor.boardRendered = true;
 }
 
+dom.pendingToggle.addEventListener("click", () => {
+  dom.pendingToggle.setAttribute("aria-expanded", String(dom.pendingToggle.getAttribute("aria-expanded") !== "true"));
+  renderPendingJobs(monitor.jobs.filter((job) => job.state === "PENDING"));
+});
+
 function renderPendingJobs(jobs) {
+  const previewLimit = 6;
+  dom.pendingToggle.hidden = jobs.length <= previewLimit;
+  if (dom.pendingToggle.hidden) dom.pendingToggle.setAttribute("aria-expanded", "false");
+  const expanded = dom.pendingToggle.getAttribute("aria-expanded") === "true";
+  dom.pendingToggle.textContent = expanded ? "收合佇列" : `顯示其餘 ${jobs.length - previewLimit} 筆`;
   dom.pendingStream.replaceChildren();
   dom.pendingStageCount.textContent = `${jobs.length} 個工作`;
   if (!jobs.length) {
     dom.pendingStream.append(stageEmpty("目前沒有等待中的工作"));
     return;
   }
-  jobs.forEach((job, index) => {
+  (expanded ? jobs : jobs.slice(0, previewLimit)).forEach((job, index) => {
     const tile = document.createElement("article");
     const isNew = monitor.boardRendered && !monitor.knownJobs.has(job.id);
     tile.className = `pending-job${isNew ? " is-new" : ""}`;
@@ -694,6 +712,9 @@ function renderRows(jobs) {
       submittedCell(job.submitted),
       traceCell(job),
     );
+    ["工作", "狀態", "工作周轉時間 (JCT)", "等待", "執行", "完成時間", "追蹤"].forEach((label, index) => {
+      row.children[index].dataset.label = label;
+    });
     dom.jobsBody.append(row);
   });
 }
@@ -854,6 +875,7 @@ function tooltipRow(label, value) {
 }
 
 function renderLoading() {
+  dom.pendingToggle.hidden = true;
   dom.pendingStageCount.textContent = "--";
   dom.pendingStream.replaceChildren(stageEmpty("正在取得工作佇列"));
   dom.nodeBoard.replaceChildren(stageEmpty("正在讀取 GPU 節點狀態"));
@@ -877,6 +899,7 @@ function renderLoading() {
 }
 
 function renderError() {
+  dom.pendingToggle.hidden = true;
   dom.pendingStageCount.textContent = "--";
   dom.pendingStream.replaceChildren(stageEmpty("工作佇列目前無法使用"));
   dom.nodeBoard.replaceChildren(stageEmpty("無法讀取 GPU 節點狀態"));

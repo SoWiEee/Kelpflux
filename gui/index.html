@@ -49,13 +49,17 @@
 
       <main>
         <section class="toolbar" aria-label="監控控制項">
-          <form class="api-form" id="api-form">
-            <label for="api-base">API 位址</label>
-            <div class="api-entry">
-              <input id="api-base" name="api-base" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="/api">
-              <button type="submit">套用</button>
-            </div>
-          </form>
+          <h2>排程總覽</h2>
+          <details class="connection-settings">
+            <summary>連線設定</summary>
+            <form class="api-form" id="api-form">
+              <label for="api-base">API 位址</label>
+              <div class="api-entry">
+                <input id="api-base" name="api-base" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="/api">
+                <button type="submit">套用</button>
+              </div>
+            </form>
+          </details>
           <button class="refresh-button" id="refresh-button" type="button">更新</button>
         </section>
 
@@ -66,12 +70,10 @@
             <p class="summary-meta" id="total-meta">等待 API</p>
           </article>
           <article class="summary-card summary-card--running">
-            <svg class="card-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" rx="4" pathLength="100"/></svg>
             <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-activity"/></svg>執行中</p>
             <p class="summary-value" id="running-jobs">--</p>
           </article>
           <article class="summary-card summary-card--pending">
-            <svg class="card-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" rx="4" pathLength="100"/></svg>
             <p class="summary-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg>等待中</p>
             <p class="summary-value" id="pending-jobs">--</p>
           </article>
@@ -105,6 +107,7 @@
                 <div class="pending-stream" id="pending-stream">
                   <div class="stage-empty">正在取得工作佇列</div>
                 </div>
+                <button id="pending-toggle" class="refresh-button" type="button" aria-controls="pending-stream" aria-expanded="false" hidden></button>
               </section>
 
               <div class="dispatch-bridge" id="dispatch-bridge">
@@ -149,7 +152,7 @@
               </div>
             </details>
 
-            <details class="job-history" open>
+            <details class="job-history">
               <summary>最近完成 <span id="history-count">0</span></summary>
               <div class="table-wrap" tabindex="0" role="region" aria-label="最近完成工作表格">
                 <table class="history-table">
