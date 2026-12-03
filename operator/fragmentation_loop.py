@@ -12,7 +12,13 @@ Mixin pattern: reads ``self.rest``, ``self.partition_cfgs``,
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from app import JsonLogger
+    from fragmentation import FragmentationReconciler
+    from models import PartitionConfig
+    from slurm import SlurmRestClient
 
 from fragmentation import (
     jobs_from_slurm_rest,
@@ -28,6 +34,13 @@ from metrics import (
 
 class FragmentationLoopMixin:
     """Periodic detect → decide → (optional) requeue cycle."""
+
+    rest: SlurmRestClient | None
+    partition_cfgs: list[PartitionConfig]
+    logger: JsonLogger
+    _fragmentation_reconciler: FragmentationReconciler | None
+    _fragmentation_interval: float
+    _fragmentation_partitions: tuple[str, ...]
 
     def _fragmentation_loop(self) -> None:
         """Runs at ``FRAGMENTATION_MIN_INTERVAL_SECONDS`` cadence.

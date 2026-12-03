@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import multiprocessing as mp
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Sequence, cast
 
 import numpy as np
 
@@ -204,7 +204,10 @@ class AsyncVectorSchedEnv:
     def __init__(self, spec: EnvSpec, num_envs: int, *, start_method: str | None = None):
         self.spec = spec
         self.num_envs = int(num_envs)
-        ctx = mp.get_context(start_method or "spawn")
+        ctx = cast(
+            "mp.context.SpawnContext | mp.context.ForkContext | mp.context.ForkServerContext",
+            mp.get_context(start_method or "spawn"),
+        )
         self._closed = False
         self.parents, self.procs = [], []
         for i in range(self.num_envs):

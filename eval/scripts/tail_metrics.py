@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Optional, Sequence
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 try:
     from scipy import stats as _scipy_stats
@@ -26,7 +27,7 @@ def _pct(a: np.ndarray, q: float) -> float:
     return float(np.percentile(a, q)) if a.size else float("nan")
 
 
-def cvar(values: Sequence[float], beta: float = 0.25, tail: str = "high") -> float:
+def cvar(values: ArrayLike, beta: float = 0.25, tail: str = "high") -> float:
     """Conditional Value-at-Risk = mean of the worst ``beta`` fraction.
 
     For JCT, *worst = highest*, so default ``tail="high"``. This is exactly the

@@ -63,6 +63,7 @@ def test_job_view_defaults_missing_gpu_request_to_full_mps():
         default_mps=100,
     )
 
+    assert view is not None
     assert view["mps_req"] == 100
     assert view["gpu_count"] == 1
     assert view["runtime"] == 600.0

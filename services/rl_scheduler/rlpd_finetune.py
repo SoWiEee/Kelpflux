@@ -593,6 +593,7 @@ class RLPDAgent:
         # ── temperature: match target entropy (skipped when α is pinned) ──
         entropy = -(probs * logp).sum(dim=-1)                               # (B,)
         if not self.fixed_alpha:
+            assert self.opt_alpha is not None
             loss_alpha = (self.log_alpha * (entropy.detach() - self.target_entropy)).mean()
             self.opt_alpha.zero_grad(set_to_none=True)
             loss_alpha.backward()

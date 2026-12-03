@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import os
 from contextlib import contextmanager
-from typing import Iterator, Optional
+from typing import Generator, Optional
 
 _ENABLED = os.getenv("OTEL_ENABLED", "false").lower() == "true"
 _tracer = None
@@ -79,7 +79,7 @@ def current_trace_id() -> str:
         from opentelemetry import trace
         span = trace.get_current_span()
         ctx = span.get_span_context()
-        if ctx and ctx.is_valid:
+        if ctx.is_valid:
             return format(ctx.trace_id, "032x")
     except Exception:
         pass
@@ -105,7 +105,7 @@ def start_span(
     parent_context=None,
     attributes: Optional[dict] = None,
     start_time_ns: Optional[int] = None,
-) -> Iterator:
+) -> Generator:
     """Context manager that yields an OTel span (or a no-op object).
 
     start_time_ns: Unix epoch in nanoseconds; use to record a span that
@@ -117,10 +117,9 @@ def start_span(
 
     from opentelemetry import trace, context as otel_context
     token = otel_context.attach(parent_context) if parent_context else None
-    kwargs = {"attributes": attributes or {}}
-    if start_time_ns is not None:
-        kwargs["start_time"] = start_time_ns
-    with _tracer.start_as_current_span(name, **kwargs) as span:
+    with _tracer.start_as_current_span(
+        name, attributes=attributes or {}, start_time=start_time_ns,
+    ) as span:
         try:
             yield span
         finally:

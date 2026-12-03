@@ -3,15 +3,17 @@ from __future__ import annotations
 import os
 import sys
 from collections import defaultdict
-from types import SimpleNamespace
+from dataclasses import replace
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from models import PartitionConfig, PartitionState, ScalingDecision  # noqa: E402
+from models import Config, PartitionConfig, PartitionState, ScalingDecision  # noqa: E402
+from app import JsonLogger  # noqa: E402
+from k8s import K8sClient  # noqa: E402
 from scale_actions import ScaleActionsMixin  # noqa: E402
 
 
-class FakeClient:
+class FakeClient(K8sClient):
     def __init__(self):
         self.resumed: list[str] = []
         self.drained: list[str] = []
@@ -24,7 +26,7 @@ class FakeClient:
     def resume_slurm_node(self, node_name: str) -> None:
         self.resumed.append(node_name)
 
-    def drain_slurm_node(self, node_name: str) -> None:
+    def drain_slurm_node(self, node_name: str, reason: str = "operator-scale-down") -> None:
         self.drained.append(node_name)
 
     def down_slurm_node(self, node_name: str, reason: str = "") -> None:
@@ -44,18 +46,18 @@ class FakeClient:
         self.patches.append((statefulset, replicas))
 
 
-class FakeLogger:
+class FakeLogger(JsonLogger):
     def __init__(self):
         self.events: list[tuple[str, dict]] = []
 
-    def emit(self, event_type: str, **fields) -> None:
+    def emit(self, event_type: str, level: str = "INFO", **fields) -> None:
         self.events.append((event_type, fields))
 
 
 class Harness(ScaleActionsMixin):
     def __init__(self):
         self.client = FakeClient()
-        self.cfg = SimpleNamespace(policy_name="checkpoint_aware_queue")
+        self.cfg = Config(policy_name="checkpoint_aware_queue")
         self.last_scale_action_at = defaultdict(float)
         self._provisioning = {}
         self._provisioning_retry_at = {}
@@ -65,7 +67,7 @@ class Harness(ScaleActionsMixin):
 
 
 def _cfg(**overrides):
-    values = dict(
+    cfg = PartitionConfig(
         partition="gpu-rtx4070",
         worker_statefulset="slurm-worker-gpu-rtx4070",
         min_replicas=0,
@@ -74,12 +76,11 @@ def _cfg(**overrides):
         scale_down_step=1,
         scale_down_cooldown=0,
     )
-    values.update(overrides)
-    return PartitionConfig(**values)
+    return replace(cfg, **overrides)
 
 
 def _state(**overrides):
-    values = dict(
+    state = PartitionState(
         partition="gpu-rtx4070",
         worker_statefulset="slurm-worker-gpu-rtx4070",
         current_replicas=2,
@@ -87,12 +88,12 @@ def _state(**overrides):
         running_jobs=0,
         busy_nodes=0,
     )
-    values.update(overrides)
-    return PartitionState(**values)
+    return replace(state, **overrides)
 
 
 def test_scale_up_resumes_target_ordinals_before_patching_replicas():
     h = Harness()
+    assert isinstance(h.client, FakeClient)
     h._draining_nodes["slurm-worker-gpu-rtx4070"] = {"slurm-worker-gpu-rtx4070-1"}
 
     h._do_scale_up(
@@ -117,6 +118,8 @@ def test_scale_up_resumes_target_ordinals_before_patching_replicas():
 
 def test_scale_down_marks_removed_idle_nodes_future_after_patch():
     h = Harness()
+    assert isinstance(h.client, FakeClient)
+    assert isinstance(h.logger, FakeLogger)
 
     h._do_scale_down(
         _cfg(),

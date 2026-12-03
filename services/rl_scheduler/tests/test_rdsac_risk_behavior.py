@@ -58,7 +58,7 @@ def _train(risk_mode, n_updates=600, seed=0):
     import torch
     probs, _ = agent.actor.policy(
         torch.as_tensor(CTX).unsqueeze(0),
-        torch.ones(1, N_ACTIONS, dtype=bool),
+        torch.ones(1, N_ACTIONS, dtype=torch.bool),
     )
     return float(probs[0, 1].item())   # P(safe action)
 

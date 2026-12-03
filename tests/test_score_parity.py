@@ -119,7 +119,7 @@ def test_rendered_lua_score_matches_python_submit_reference():
 
     assert set(actual) == set(cases)
     for name, kwargs in cases.items():
-        expected = submit_score_factors(**kwargs)
+        expected = submit_score_factors(tres_per_node=kwargs["tres_per_node"], features=kwargs["features"])
         assert actual[name]["score"] == pytest.approx(expected.score)
         assert actual[name]["mps_fit"] == pytest.approx(expected.mps_fit)
         assert actual[name]["vram_fit"] == pytest.approx(expected.vram_fit)

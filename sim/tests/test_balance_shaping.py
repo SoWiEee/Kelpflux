@@ -16,6 +16,7 @@ def test_imbalance_zero_when_balanced_and_positive_when_crowded():
     env = KubefluxSchedEnv(_factory, n_nodes=2, gpus_per_node=1,
                            balance_coef=1.0, max_steps=4000)
     env.reset(seed=0)
+    assert env._state is not None
     cl = env._state.cluster
     # both nodes idle → balanced → imbalance 0
     assert env._imbalance() == 0.0
@@ -32,6 +33,7 @@ def test_balance_shaping_off_by_default_and_potential_includes_term():
     env = KubefluxSchedEnv(_factory, n_nodes=2, gpus_per_node=1,
                            balance_coef=5.0, max_steps=4000)
     env.reset(seed=0)
+    assert env._state is not None
     phi_balanced = env._potential()
     env._state.cluster.nodes[0].gpus[0].free_mps = 0
     phi_crowded = env._potential()

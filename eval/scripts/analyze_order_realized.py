@@ -57,10 +57,16 @@ def actuation_of(label):
     return "B (reorder)" if label.endswith("_reorder") else "static (priority)"
 
 
+def oversub(path):
+    match = re.search(r"ov([0-9.]+)", os.path.basename(path))
+    assert match is not None, f"missing oversubscription level: {path}"
+    return match.group(1)
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else max(glob.glob("runs/order_mech_*"), key=os.path.getmtime)
     ovdirs = sorted(glob.glob(os.path.join(root, "ov*")),
-                    key=lambda p: float(re.search(r"ov([0-9.]+)", os.path.basename(p)).group(1)))
+                    key=lambda p: float(oversub(p)))
     lines = ["# Realized dispatch-order mechanism — Option B vs static (§5.8 待補 fill-in)\n",
              f"root={root}",
              "ρ_runtime>0 = short-first (SJF-like, starves long tail); ρ_arrival≈1 = FCFS-like.",
@@ -68,7 +74,7 @@ def main():
              "LOWER = tail protection. Pure SJF ≈ 0.90.\n"]
     pure_sjf_long = 1.0 - LONG_FRAC / 2  # ≈0.90 reference for the longest 20%
     for ovd in ovdirs:
-        ov = re.search(r"ov([0-9.]+)", os.path.basename(ovd)).group(1)
+        ov = oversub(ovd)
         lines.append(f"\n## oversub={ov}\n")
         lines.append("| 致動 | ρ(rank,runtime) | ρ(rank,arrival) | long20% rank-pct | n seeds |")
         lines.append("|---|--:|--:|--:|--:|")

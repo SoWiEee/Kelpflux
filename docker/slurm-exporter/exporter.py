@@ -13,6 +13,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+from typing import SupportsFloat, SupportsInt, cast
 
 from prometheus_client import Gauge, start_http_server
 
@@ -266,7 +267,7 @@ def scrape(jwt_key: bytes | None) -> None:
         if isinstance(v, dict):
             v = v.get("number", 0)
         try:
-            return float(v or 0) / 1_000_000
+            return float(cast("str | bytes | bytearray | SupportsFloat", v or 0)) / 1_000_000
         except (TypeError, ValueError):
             return 0.0
 
@@ -274,7 +275,7 @@ def scrape(jwt_key: bytes | None) -> None:
         if isinstance(v, dict):
             v = v.get("number", 0)
         try:
-            return int(v or 0)
+            return int(cast("str | bytes | bytearray | SupportsInt", v or 0))
         except (TypeError, ValueError):
             return 0
 

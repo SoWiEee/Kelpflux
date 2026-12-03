@@ -49,6 +49,7 @@ class SlurmRestClient:
 
     def _make_token(self, lifetime: int = 3600) -> str:
         """Generate a HS256 JWT token accepted by slurmrestd -a rest_auth/jwt."""
+        assert self._jwt_key is not None
         now = int(time.time())
         header = _b64url(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
         payload = _b64url(json.dumps({

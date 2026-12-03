@@ -80,11 +80,11 @@ class MetricCollector:
         finished = [r for r in self.records.values() if r.end_ts is not None]
         if not finished:
             return {"n_jobs": 0}
-        jcts = [r.jct for r in finished]
-        waits = [r.wait for r in finished if r.wait is not None]
-        slows = [r.slowdown for r in finished if r.slowdown is not None]
+        jcts = [value for r in finished if (value := r.jct) is not None]
+        waits = [value for r in finished if (value := r.wait) is not None]
+        slows = [value for r in finished if (value := r.slowdown) is not None]
         first_submit = min(r.submit_ts for r in finished)
-        last_end = max(r.end_ts for r in finished)
+        last_end = max(r.end_ts for r in finished if r.end_ts is not None)
         # time-weighted utilization
         util = 0.0
         if len(self.util_samples) >= 2:
@@ -112,7 +112,7 @@ class MetricCollector:
         # per-class JCT breakdown (inference latency vs training throughput)
         by_class: dict = {}
         for cls in sorted({r.job_class for r in finished}):
-            cj = [r.jct for r in finished if r.job_class == cls]
+            cj = [value for r in finished if r.job_class == cls and (value := r.jct) is not None]
             by_class[cls] = {
                 "n": len(cj),
                 "jct_mean": statistics.fmean(cj),

@@ -311,5 +311,6 @@ class TestReconciler:
         ]
         result = rec.reconcile(jobs, [_node("n1", free=0)], now=1000.0)
         assert result.requeued == ()
+        assert result.decision is not None
         assert len(result.actuator_errors) == len(result.decision.target_job_ids)
         assert all("RuntimeError" in e for e in result.actuator_errors)

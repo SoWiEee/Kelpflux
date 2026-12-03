@@ -206,7 +206,10 @@ def predict(req: PredictRequest) -> PredictResponse:
     user_stats = HOLDER.user_stats.get(req.user)
     row = make_inference_row(req.model_dump(), user_stats)
     with HOLDER.lock:
-        log_pred = float(HOLDER.booster.predict(row[HOLDER.feature_cols].to_numpy())[0])
+        assert HOLDER.booster is not None
+        predictions = HOLDER.booster.predict(row[HOLDER.feature_cols].to_numpy())
+        assert isinstance(predictions, np.ndarray)
+        log_pred = float(predictions[0])
     pred_s = float(np.expm1(max(0.0, log_pred)))
     # Clamp at 24 h — anything beyond that is the user's --time territory.
     pred_s = min(pred_s, 24 * 3600.0)

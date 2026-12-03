@@ -3,36 +3,40 @@ from __future__ import annotations
 import os
 import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app import OperatorApp, _otel  # noqa: E402
+from app import JsonLogger, OperatorApp, _otel  # noqa: E402
+from collector import ClusterStateCollector  # noqa: E402
 from slurm import SlurmRestClient  # noqa: E402
 
 
-def test_operator_reconnects_rest_after_startup_fallback():
-    rest = SimpleNamespace(available=False, calls=0, timeout=10)
+def test_operator_reconnects_rest_after_startup_fallback(monkeypatch):
+    rest = SlurmRestClient("http://slurm.invalid")
+    state = SimpleNamespace(available=False, calls=0)
 
     def ping(*, retries=3):
         assert retries == 1
         assert rest.timeout == 2
-        rest.calls += 1
-        return rest.available
+        state.calls += 1
+        return state.available
 
-    rest.ping = ping
+    monkeypatch.setattr(rest, "ping", ping)
     events = []
     app = OperatorApp.__new__(OperatorApp)
     app.rest = None
     app._configured_rest = rest
     app._rest_retry_at = 0
-    app.collector = SimpleNamespace(_rest=None)
-    app.logger = SimpleNamespace(emit=lambda *args, **kwargs: events.append((args, kwargs)))
+    app.collector = Mock(spec=ClusterStateCollector, _rest=None)
+    app.logger = Mock(spec=JsonLogger)
+    app.logger.emit.side_effect = lambda *args, **kwargs: events.append((args, kwargs))
 
     app._restore_rest_if_available()
     assert app.rest is None
-    assert rest.calls == 1
+    assert state.calls == 1
 
-    rest.available = True
+    state.available = True
     app._rest_retry_at = 0
     app._restore_rest_if_available()
     assert app.rest is rest
@@ -41,14 +45,14 @@ def test_operator_reconnects_rest_after_startup_fallback():
     assert events == [(('slurm_rest_recovered',), {'query_mode': 'rest'})]
 
     app._restore_rest_if_available()
-    assert rest.calls == 2
+    assert state.calls == 2
 
 
 def test_job_spans_follow_one_snapshot_across_partitions(monkeypatch):
     app = OperatorApp.__new__(OperatorApp)
     app._job_spans = {}
     app.rest = SlurmRestClient("http://slurm.invalid")
-    app.logger = SimpleNamespace(emit=lambda *args, **kwargs: None)
+    app.logger = Mock(spec=JsonLogger)
     cpu = {"job_id": 1, "partition": "cpu", "job_state": "PENDING", "admin_comment": "otel=cpu"}
     gpu = {"job_id": 2, "partition": "gpu", "job_state": "RUNNING", "admin_comment": "otel=gpu"}
     jobs = [cpu, gpu]

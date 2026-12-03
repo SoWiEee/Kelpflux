@@ -17,6 +17,12 @@ from __future__ import annotations
 
 import json
 import time
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from app import JsonLogger
+    from k8s import K8sClient
+    from models import Config
 
 from metrics import (
     _CHECKPOINT_GUARD_BLOCKS_TOTAL,
@@ -26,7 +32,7 @@ from metrics import (
     _SCALE_SKIPPED_TOTAL,
     _SCALE_UP_TOTAL,
 )
-from models import PartitionConfig
+from models import PartitionConfig, PartitionState, ScalingDecision
 
 import otel as _otel
 
@@ -39,7 +45,16 @@ _PROVISIONING_RETRY_ANNOTATION = "slurm.k8s/provisioning-retry-at"
 class ScaleActionsMixin:
     """scale_up / scale_down / keep actuators dispatched from _process_pool."""
 
-    def _do_scale_up(self, partition_cfg: PartitionConfig, state, decision, key: str, now: float) -> None:
+    client: K8sClient
+    cfg: Config
+    logger: JsonLogger
+    last_scale_action_at: dict[str, float]
+    _provisioning: dict[str, tuple[float, int, int, Any]]
+    _provisioning_retry_at: dict[str, float]
+    _draining_nodes: dict[str, set[str]]
+    _draining_started: dict[str, dict[str, float]]
+
+    def _do_scale_up(self, partition_cfg: PartitionConfig, state: PartitionState, decision: ScalingDecision, key: str, now: float) -> None:
         # If nodes were draining for a previous scale-down, cancel so they can accept jobs again.
         draining = self._draining_nodes.pop(key, set())
         self._draining_started.pop(key, None)

@@ -41,8 +41,8 @@ def serve(monkeypatch):
         def load(cls, _path):  # pragma: no cover - _AgentHolder is not used here
             raise AssertionError("tests should inject _holder directly")
 
-    fake_dsac.DSACAgent = _UnusedDSACAgent
-    fake_dsac._build_mlp = lambda *a, **k: None
+    monkeypatch.setattr(fake_dsac, "DSACAgent", _UnusedDSACAgent, raising=False)
+    monkeypatch.setattr(fake_dsac, "_build_mlp", lambda *a, **k: None, raising=False)
     monkeypatch.setitem(sys.modules, "services.rl_scheduler.dsac", fake_dsac)
     sys.modules.pop("services.rl_scheduler.serve", None)
     module = importlib.import_module("services.rl_scheduler.serve")

@@ -13,12 +13,27 @@ Kept separate from operator/app.py to isolate the watch and polling logic.
 from __future__ import annotations
 
 import time
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app import JsonLogger, _PoolEventQueue
+    from collector import ClusterStateCollector
+    from k8s import K8sClient
+    from models import Config, PartitionConfig, PartitionState
 
 from kubernetes import watch as k8s_watch
 
 
 class WatcherMixin:
     """K8s STS / Pod watchers + Slurm-state diff poller + periodic timer."""
+
+    client: K8sClient
+    cfg: Config
+    logger: JsonLogger
+    collector: ClusterStateCollector
+    _cfg_by_key: dict[str, PartitionConfig]
+    _event_queue: _PoolEventQueue
+    _slurm_state_cache: dict[str, PartitionState]
 
     # ---------- K8s STS watcher ----------------------------------------------
     def _watch_statefulsets(self) -> None:

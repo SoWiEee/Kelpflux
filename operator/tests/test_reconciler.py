@@ -2,19 +2,22 @@ from __future__ import annotations
 
 import os
 import sys
-from types import SimpleNamespace
+from dataclasses import replace
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import otel  # noqa: E402
 import reconciler  # noqa: E402
-from models import PartitionConfig, PartitionState  # noqa: E402
+from models import Config, PartitionConfig, PartitionState  # noqa: E402
+from app import JsonLogger  # noqa: E402
+from collector import ClusterStateCollector  # noqa: E402
+from k8s import K8sClient  # noqa: E402
 from policy import CheckpointAwareQueuePolicy  # noqa: E402
 from reconciler import ReconcilerMixin  # noqa: E402
 from scale_actions import ScaleActionsMixin  # noqa: E402
 
 
-class FakeClient:
+class FakeClient(K8sClient):
     def __init__(self, ready=0):
         self.ready = ready
         self.annotations = []
@@ -22,36 +25,44 @@ class FakeClient:
         self.resumed = []
         self.patches = []
 
-    def get_ready_replicas(self, _key):
+    def get_ready_replicas(self, statefulset):
         return self.ready
 
-    def set_annotation(self, resource, key, name, value):
-        self.annotations.append((resource, key, name, value))
+    def set_annotation(self, resource, name, key, value):
+        self.annotations.append((resource, name, key, value))
 
-    def future_slurm_node(self, node, reason=""):
-        self.future.append((node, reason))
+    def future_slurm_node(self, node_name, reason=""):
+        self.future.append((node_name, reason))
 
-    def resume_slurm_node(self, node):
-        self.resumed.append(node)
-
-
-    def patch_replicas(self, key, replicas):
-        self.patches.append((key, replicas))
+    def resume_slurm_node(self, node_name):
+        self.resumed.append(node_name)
 
 
-class FakeLogger:
+    def patch_replicas(self, statefulset, replicas):
+        self.patches.append((statefulset, replicas))
+
+
+class FakeLogger(JsonLogger):
     def __init__(self):
         self.events = []
 
-    def emit(self, event, **fields):
-        self.events.append((event, fields))
+    def emit(self, event_type, level="INFO", **fields):
+        self.events.append((event_type, fields))
+
+
+class FakeCollector(ClusterStateCollector):
+    def __init__(self):
+        pass
+
+    def get_checkpoint_age_seconds(self, checkpoint_path):
+        return None
 
 
 class Harness(ReconcilerMixin, ScaleActionsMixin):
     def __init__(self, ready=0):
         self.client = FakeClient(ready)
-        self.collector = SimpleNamespace(get_checkpoint_age_seconds=lambda _path: None)
-        self.cfg = SimpleNamespace(
+        self.collector = FakeCollector()
+        self.cfg = Config(
             policy_name="checkpoint_aware_queue",
             provisioning_timeout_seconds=10,
             provisioning_retry_seconds=20,
@@ -79,7 +90,7 @@ def _pool():
 
 
 def _state(**overrides):
-    values = dict(
+    state = PartitionState(
         partition="cpu",
         worker_statefulset="slurm-worker-cpu",
         current_replicas=1,
@@ -88,14 +99,15 @@ def _state(**overrides):
         busy_nodes=0,
         scale_pending_jobs=1,
     )
-    values.update(overrides)
-    return PartitionState(**values)
+    return replace(state, **overrides)
 
 
 def test_provisioning_timeout_rolls_back_and_backs_off(monkeypatch):
     monkeypatch.setattr(reconciler.time, "time", lambda: 100.0)
     monkeypatch.setattr(otel, "enabled", lambda: False)
     h = Harness(ready=0)
+    assert isinstance(h.client, FakeClient)
+    assert isinstance(h.logger, FakeLogger)
     h._provisioning["slurm-worker-cpu"] = (80.0, 0, 1, None)
 
     h._process_pool(_pool(), {"slurm-worker-cpu": _state()})
@@ -116,6 +128,7 @@ def test_ready_provisioning_resumes_only_new_ordinals_without_reconfigure(monkey
     monkeypatch.setattr(reconciler.time, "time", lambda: 100.0)
     monkeypatch.setattr(otel, "enabled", lambda: False)
     h = Harness(ready=2)
+    assert isinstance(h.client, FakeClient)
     h._provisioning["slurm-worker-cpu"] = (90.0, 1, 2, None)
 
     h._process_pool(

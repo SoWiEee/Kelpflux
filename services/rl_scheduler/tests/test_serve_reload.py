@@ -38,6 +38,7 @@ def _load_holder(ckpt):
 
 def test_reload_swaps_sac_to_rdsac(sac_ckpt, rdsac_ckpt):
     _load_holder(sac_ckpt)
+    assert serve._holder is not None
     assert serve._holder.agent.use_iqn is False
 
     resp = serve.reload_checkpoint(serve.ReloadRequest(checkpoint=str(rdsac_ckpt)))
@@ -45,6 +46,7 @@ def test_reload_swaps_sac_to_rdsac(sac_ckpt, rdsac_ckpt):
     assert resp["ok"] is True
     assert resp["variant"] == "RDSAC:cvar"
     assert resp["use_iqn"] is True
+    assert serve._holder is not None
     assert serve._holder.agent.use_iqn is True       # global actually swapped
 
 

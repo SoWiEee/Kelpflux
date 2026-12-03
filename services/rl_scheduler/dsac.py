@@ -337,6 +337,7 @@ class DSACAgent:
         entropy_val = float(entropy.mean().item())
         loss_alpha_val = 0.0
         if not self.fixed_alpha:
+            assert self.opt_alpha is not None
             n_valid = masks.float().sum(-1).clamp(min=1.0)
             target_entropy = self.target_entropy_ratio * torch.log(n_valid)
             loss_alpha = (self.log_alpha * (entropy - target_entropy).detach()).mean()
@@ -413,6 +414,7 @@ class DSACAgent:
         entropy_val = float(entropy.mean().item())
         loss_alpha_val = 0.0
         if not self.fixed_alpha:
+            assert self.opt_alpha is not None
             n_valid = masks.float().sum(-1).clamp(min=1.0)
             target_entropy = self.target_entropy_ratio * torch.log(n_valid)
             loss_alpha = (self.log_alpha * (entropy - target_entropy).detach()).mean()

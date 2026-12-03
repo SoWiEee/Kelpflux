@@ -33,6 +33,7 @@ import argparse
 import json
 import time
 from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 from scipy import stats
@@ -46,6 +47,11 @@ ARMS = ["joint", "placement_only", "job_only"]
 _ARM_TO_MODE = {"joint": None, "placement_only": "placement_only", "job_only": "job_only"}
 
 
+class EvalResult(TypedDict):
+    per_family: dict[str, float]
+    pooled_mean: float
+
+
 def eval_agent(
     agent: DSACAgent,
     *,
@@ -57,7 +63,7 @@ def eval_agent(
     families: list[str],
     eval_seeds: list[int],
     n_jobs: int,
-) -> dict[str, float]:
+) -> EvalResult:
     """Greedy rollout of one agent under its arm restriction. Returns per-family
     mean JCT plus the pooled mean across all (family, seed) runs."""
     total_gpus = n_nodes * gpus_per_node

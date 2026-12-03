@@ -1,0 +1,6 @@
+[environment]
+python-version = "3.11"
+extra-paths = ["operator", "services"]
+
+[src]
+include = ["operator", "sim", "services", "eval", "gui", "scripts", "tests", "docker"]

@@ -29,7 +29,8 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_HOME", "/shared/hf_cache")
 
 import torch  # noqa: E402
-from transformers import ResNetConfig, ResNetModel  # noqa: E402
+from transformers import ResNetConfig  # noqa: E402
+from transformers.models.resnet.modeling_resnet import ResNetModel  # noqa: E402
 
 
 def main() -> None:

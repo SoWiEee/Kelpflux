@@ -59,15 +59,15 @@ def _scenario():
     # canonical sim cluster — same knobs live_daemon uses internally.
     cl = Cluster(n_nodes=2, gpus_per_node=1, mps_per_gpu=MPS,
                  node_gpu_types=["rtx4070", "rtx3080"], node_ram_gb=[62.0, 5.0])
-    run_llm = Job("r-llm", "u", 1, "rtx3080", 0.0, 140.0, 0.0, 75, "llm", 0.0, 2.5)
-    run_bat = Job("r-bat", "u", 1, "rtx4070", 0.0, 90.0, 0.0, 100, "batch", 0.0, 1.0)
+    run_llm = Job("r-llm", "u", 1, "rtx3080", 0.0, 140.0, 0.0, 75, job_class="llm", slo_s=0.0, ram_req=2.5)
+    run_bat = Job("r-bat", "u", 1, "rtx4070", 0.0, 90.0, 0.0, 100, job_class="batch", slo_s=0.0, ram_req=1.0)
     assert cl.try_allocate_on(run_llm, 1, 0) is not None   # 3080
     assert cl.try_allocate_on(run_bat, 0, 0) is not None   # 4070
 
     pending = [
-        Job("p-inf", "u", 1, "rtx4070", 5.0, 18.0, 0.0, 25, "inference", 36.0, 1.0),
-        Job("p-trn", "u", 1, "rtx3080", 7.0, 300.0, 0.0, 50, "training", 0.0, 1.1),
-        Job("p-llm", "u", 1, "rtx4070", 9.0, 180.0, 0.0, 100, "llm", 0.0, 2.5),
+        Job("p-inf", "u", 1, "rtx4070", 5.0, 18.0, 0.0, 25, job_class="inference", slo_s=36.0, ram_req=1.0),
+        Job("p-trn", "u", 1, "rtx3080", 7.0, 300.0, 0.0, 50, job_class="training", slo_s=0.0, ram_req=1.1),
+        Job("p-llm", "u", 1, "rtx4070", 9.0, 180.0, 0.0, 100, job_class="llm", slo_s=0.0, ram_req=2.5),
     ]
 
     # live mirror of the SAME state

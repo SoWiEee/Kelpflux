@@ -31,7 +31,7 @@ import os
 import re
 import time
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Required, Sequence, TypedDict, Unpack
 
 from services.rl_scheduler.snapshot_agent import (
     _gpu_type_from_text,
@@ -50,6 +50,28 @@ TOP_K = 16
 # Slurm INFINITE sentinel — `scontrol release` sets priority=INFINITE, which
 # tells slurmctld to recompute the priority and drop the hold.
 RELEASE_PRIORITY = 0xFFFFFFFF
+
+
+class PlacementOptions(TypedDict, total=False):
+    rest_url: Required[str]
+    api_version: Required[str]
+    scheduler_url: Required[str]
+    jwt_key: Required[bytes | None]
+    api_token: bytes | None
+    node_names: Sequence[str] | None
+    node_name_prefix: str
+    job_id: str | None
+    job_name_prefix: str
+    mps_per_gpu: int
+    default_mps: int
+    default_runtime: float
+    release: bool
+    shadow: bool
+    release_priority: int
+    auto_trim_model_topology: bool
+    require_held: bool
+    timeout: float
+
 
 # Node config TRES keys that may carry the gpu/mps counts across slurmrestd
 # versions (mirrors snapshot_agent.node_view).
@@ -245,10 +267,10 @@ def post_act(
     payload: dict[str, Any], *, scheduler_url: str, timeout: float = 10.0,
     api_token: bytes | None = None,
 ) -> dict[str, Any]:
-    kwargs = {"body": payload, "timeout": timeout}
     if api_token is not None:
-        kwargs["bearer_token"] = api_token
-    return http_json("POST", scheduler_url.rstrip("/") + "/act", **kwargs)
+        return http_json("POST", scheduler_url.rstrip("/") + "/act",
+                         body=payload, timeout=timeout, bearer_token=api_token)
+    return http_json("POST", scheduler_url.rstrip("/") + "/act", body=payload, timeout=timeout)
 
 
 def get_scheduler_healthz(*, scheduler_url: str, timeout: float = 10.0) -> dict[str, Any]:
@@ -400,7 +422,7 @@ def choose_and_apply(
     )
 
 
-def drain_and_apply(*, max_placements: int = 256, **kwargs) -> list[PlacementDecision]:
+def drain_and_apply(*, max_placements: int = 256, **kwargs: Unpack[PlacementOptions]) -> list[PlacementDecision]:
     """Place EVERY currently-placeable held job in a single poll cycle.
 
     ``choose_and_apply`` commits one job per call (the model's top pick over the
@@ -453,7 +475,7 @@ def main(argv: list[str] | None = None) -> int:
     jwt_key = _read_jwt_key(args.jwt_key_path)
     api_token = _read_bearer_token(os.getenv("RL_API_TOKEN_FILE", ""))
 
-    cycle_kwargs = dict(
+    cycle_kwargs: PlacementOptions = dict(
         rest_url=args.rest_url,
         api_version=args.api_version,
         scheduler_url=args.scheduler_url,

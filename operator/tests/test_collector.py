@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import os
 import sys
-from types import SimpleNamespace
+from dataclasses import replace
+from unittest.mock import Mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -11,10 +12,12 @@ from collector import (  # noqa: E402
     _tres_per_node_fits,
 )
 from models import PartitionConfig  # noqa: E402
+from k8s import K8sClient  # noqa: E402
+from slurm import SlurmRestClient  # noqa: E402
 
 
 def _pool(**overrides):
-    values = dict(
+    pool = PartitionConfig(
         partition="cpu",
         worker_statefulset="slurm-worker-cpu",
         min_replicas=1,
@@ -26,15 +29,14 @@ def _pool(**overrides):
         memory_mb_per_node=3500,
         fallback=True,
     )
-    values.update(overrides)
-    return PartitionConfig(**values)
+    return replace(pool, **overrides)
 
 
-class FakeRest:
+class FakeRest(SlurmRestClient):
     def __init__(self, jobs):
         self.jobs = jobs
 
-    def list_jobs(self, _partition):
+    def list_jobs(self, partition=None):
         return self.jobs
 
 
@@ -58,7 +60,7 @@ def test_rest_queue_only_marks_schedulable_resource_waiters_for_scale_up():
         {"job_state": "RUNNING", "state_reason": "None",
          "tres_per_node": "cpu=2,mem=2G"},
     ])
-    collector = ClusterStateCollector(SimpleNamespace(), [pool], rest)
+    collector = ClusterStateCollector(Mock(spec=K8sClient), [pool], rest)
 
     jobs = collector._jobs_by_pool_and_state_rest("cpu")[pool.worker_statefulset]
 
@@ -70,8 +72,11 @@ def test_rest_queue_only_marks_schedulable_resource_waiters_for_scale_up():
 def test_exec_queue_parses_parenthesized_slurm_reason():
     pool = _pool()
 
-    class FakeClient:
+    class FakeClient(K8sClient):
         command = ""
+
+        def __init__(self):
+            pass
 
         def exec_in_controller(self, command):
             self.command = command

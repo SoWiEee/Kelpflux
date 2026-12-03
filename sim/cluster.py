@@ -185,7 +185,9 @@ class Cluster:
         *starting* GPU; we greedily fill remaining GPUs from node_i first, then
         other nodes.
         """
-        if node_i >= self.n_nodes or gpu_i >= self.gpus_per_node:
+        if (job.job_id in self.active
+                or not 0 <= node_i < self.n_nodes
+                or not 0 <= gpu_i < self.gpus_per_node):
             return None
 
         ram_req = getattr(job, "ram_req", 0.0)
@@ -221,6 +223,8 @@ class Cluster:
         return plan if needed <= 0 else None
 
     def _plan(self, job: Job) -> Optional[List[Allocation]]:
+        if job.job_id in self.active:
+            return None
         ram_req = getattr(job, "ram_req", 0.0)
         # Single-GPU fractional MPS request
         if job.gpu_count == 1 and job.mps_req < self.mps_per_gpu:

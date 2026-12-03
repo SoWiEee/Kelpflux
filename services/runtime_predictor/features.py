@@ -96,7 +96,7 @@ def build_training_frame(jobs: Iterable[dict]) -> pd.DataFrame:
         user_n[user] = n + 1
         user_sum_log_rt[user] = user_sum_log_rt.get(user, 0.0) + target
 
-    df = pd.DataFrame(rows, columns=FEATURE_COLS)
+    df = pd.DataFrame(rows, columns=pd.Index(FEATURE_COLS))
     df["log_runtime"] = targets
     return df
 
@@ -118,7 +118,7 @@ def make_inference_row(req: dict, user_stats: Optional[UserStats]) -> pd.DataFra
     ]
     row.extend(_onehot_row(gpu_type, GPU_TYPES))
     row.extend(_onehot_row(partition, PARTITIONS))
-    return pd.DataFrame([row], columns=FEATURE_COLS)
+    return pd.DataFrame([row], columns=pd.Index(FEATURE_COLS))
 
 
 def aggregate_user_stats(jobs: Iterable[dict]) -> dict:

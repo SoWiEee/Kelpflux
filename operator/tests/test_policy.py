@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+from dataclasses import replace
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -10,7 +11,7 @@ from policy import CheckpointAwareQueuePolicy  # noqa: E402
 
 
 def _cfg(**overrides):
-    values = dict(
+    cfg = PartitionConfig(
         partition="gpu-rtx4070",
         worker_statefulset="slurm-worker-gpu-rtx4070",
         min_replicas=0,
@@ -19,12 +20,11 @@ def _cfg(**overrides):
         scale_down_step=1,
         scale_down_cooldown=0,
     )
-    values.update(overrides)
-    return PartitionConfig(**values)
+    return replace(cfg, **overrides)
 
 
 def _state(**overrides):
-    values = dict(
+    state = PartitionState(
         partition="gpu-rtx4070",
         worker_statefulset="slurm-worker-gpu-rtx4070",
         current_replicas=2,
@@ -33,8 +33,7 @@ def _state(**overrides):
         busy_nodes=0,
         scale_pending_jobs=0,
     )
-    values.update(overrides)
-    return PartitionState(**values)
+    return replace(state, **overrides)
 
 
 def test_running_jobs_block_scale_down_even_without_checkpoint_path():

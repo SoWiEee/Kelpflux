@@ -180,6 +180,7 @@ def _collect_and_train_vec(
                 losses = agent.update(batch)
                 last_losses = losses
                 if use_per and "indices" in batch and "td_errors" in losses:
+                    assert isinstance(buf, PrioritizedReplayBuffer)
                     buf.update_priorities(batch["indices"], losses["td_errors"])
 
         if step % log_every < num_envs:
@@ -470,6 +471,7 @@ def sim_train(
                 last_losses = losses
                 # PER: update priorities with new TD errors
                 if use_per and "indices" in batch and "td_errors" in losses:
+                    assert isinstance(buf, PrioritizedReplayBuffer)
                     buf.update_priorities(batch["indices"], losses["td_errors"])
 
         if (step + 1) % log_every == 0:

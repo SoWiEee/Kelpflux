@@ -13,6 +13,11 @@ from __future__ import annotations
 
 import time
 from dataclasses import asdict, replace
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collector import ClusterStateCollector
+    from policy import CheckpointAwareQueuePolicy
 
 import otel as _otel
 
@@ -26,14 +31,19 @@ from metrics import (
 )
 from models import PartitionConfig
 from scale_actions import (
+    ScaleActionsMixin,
     _LAST_SCALE_ACTION_ANNOTATION,
     _PROVISIONING_ANNOTATION,
     _PROVISIONING_RETRY_ANNOTATION,
 )
 
 
-class ReconcilerMixin:
+class ReconcilerMixin(ScaleActionsMixin):
     """Per-pool reconcile entry point."""
+
+    collector: ClusterStateCollector
+    policy: CheckpointAwareQueuePolicy
+    _checkpoint_missing_since: dict[str, float]
 
     def _set_annotation(self, key: str, name: str, value: str) -> None:
         try:

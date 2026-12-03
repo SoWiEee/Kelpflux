@@ -39,13 +39,19 @@ def dmean(arm_d, base):
     return np.mean(d), np.std(d), len(seeds)
 
 
+def oversub(path):
+    match = re.search(r"ov([0-9.]+)", path)
+    assert match is not None, f"missing oversubscription level: {path}"
+    return float(match.group(1))
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else max(glob.glob("runs/step3prio_*"), key=os.path.getmtime)
     ovdirs = sorted(glob.glob(os.path.join(root, "ov*")),
-                    key=lambda p: float(re.search(r"ov([0-9.]+)", p).group(1)))
+                    key=oversub)
     if not ovdirs:
         print("no ov* subdirs in", root, "— not a sweep run"); return 1
-    levels = [(float(re.search(r"ov([0-9.]+)", p).group(1)), p) for p in ovdirs]
+    levels = [(oversub(p), p) for p in ovdirs]
     print(f"\n=== Step 3 poisson LOAD SWEEP — {root} ===")
     print("ΔmeanJCT% vs Backfill (neg = learned beats backfill); higher oversub = deeper queue\n")
     hdr = f"{'arm':<12}" + "".join(f"{'ov'+str(ov):>16}" for ov, _ in levels)

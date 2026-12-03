@@ -12,7 +12,7 @@ import threading
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping, SupportsFloat, cast
 from urllib.parse import urlsplit
 
 
@@ -53,7 +53,7 @@ def _number(value: object) -> float | None:
     if isinstance(value, dict):
         value = value.get("number", value.get("value"))
     try:
-        number = float(value)  # type: ignore[arg-type]
+        number = float(cast("str | bytes | bytearray | SupportsFloat", value))
     except (TypeError, ValueError):
         return None
     return number if number == number else None
@@ -145,7 +145,7 @@ def _parse_sacct_history(text: str, limit: int = 50) -> list[dict[str, object]]:
         "job_id", "job_name", "state", "submit", "start", "end", "elapsed",
         "node", "allocated_tres", "requested_tres", "partition", "admin_comment", "command",
     )
-    jobs = []
+    jobs: list[dict[str, object]] = []
     for line in text.splitlines():
         values = (line[:-1] if line.endswith("|") else line).split("|", len(fields) - 1)
         if len(values) != len(fields):
@@ -177,12 +177,12 @@ def _parse_sacct_history(text: str, limit: int = 50) -> list[dict[str, object]]:
             "command": row["command"],
             "trace_id": _trace_id(row["admin_comment"]),
         })
-    jobs.sort(key=lambda job: float(job["end_ts"] or 0), reverse=True)
+    jobs.sort(key=lambda job: _number(job["end_ts"]) or 0, reverse=True)
     return jobs[:limit]
 
 
 def _parse_pmon(text: str) -> list[dict[str, object]]:
-    processes = []
+    processes: list[dict[str, object]] = []
     for line in text.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -205,19 +205,19 @@ def _aggregate_job_usage(
     pid_jobs: dict[int, str],
     gpu_metrics: list[dict[str, object]],
 ) -> dict[str, dict[str, object]]:
-    gpus = {int(item["gpu_index"]): item for item in gpu_metrics if "gpu_index" in item}
+    gpus = {_int(item["gpu_index"]): item for item in gpu_metrics if "gpu_index" in item}
     shared_sm = {
-        int(process["gpu_index"]): _number(process.get("sm_percent"))
+        _int(process["gpu_index"]): _number(process.get("sm_percent"))
         for process in processes
         if str(process.get("command", "")).startswith("nvidia-cuda-mps")
         and _number(process.get("sm_percent")) is not None
     }
     usage: dict[str, dict[str, object]] = {}
     for process in processes:
-        job_id = pid_jobs.get(int(process["pid"]))
+        job_id = pid_jobs.get(_int(process["pid"]))
         if not job_id:
             continue
-        gpu = gpus.get(int(process["gpu_index"]), {})
+        gpu = gpus.get(_int(process["gpu_index"]), {})
         item = usage.setdefault(job_id, {
             "sm_percent": None,
             "vram_used_mib": None,
@@ -227,15 +227,16 @@ def _aggregate_job_usage(
         sm = _number(process.get("sm_percent"))
         vram = _number(process.get("vram_used_mib"))
         if sm is not None:
-            item["sm_percent"] = min(100.0, float(item["sm_percent"] or 0) + sm)
+            item["sm_percent"] = min(100.0, (_number(item["sm_percent"]) or 0) + sm)
         if vram is not None:
-            item["vram_used_mib"] = float(item["vram_used_mib"] or 0) + vram
-        item["pids"].append(process["pid"])
+            item["vram_used_mib"] = (_number(item["vram_used_mib"]) or 0) + vram
+        pids = cast(list[int], item["pids"])
+        pids.append(_int(process["pid"]))
         total = _number(gpu.get("memory_total_mib"))
         if total and item["vram_used_mib"] is not None:
-            item["vram_percent"] = float(item["vram_used_mib"]) / total * 100.0
-        if item["sm_percent"] is None and int(process["gpu_index"]) in shared_sm:
-            item["shared_gpu_sm_percent"] = shared_sm[int(process["gpu_index"])]
+            item["vram_percent"] = (_number(item["vram_used_mib"]) or 0) / total * 100.0
+        if item["sm_percent"] is None and _int(process["gpu_index"]) in shared_sm:
+            item["shared_gpu_sm_percent"] = shared_sm[_int(process["gpu_index"])]
     return usage
 
 
@@ -590,7 +591,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
-    def _send_json(self, payload: dict[str, object], status: int) -> None:
+    def _send_json(self, payload: Mapping[str, object], status: int) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")

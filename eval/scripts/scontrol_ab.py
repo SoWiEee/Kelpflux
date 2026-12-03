@@ -296,6 +296,7 @@ def precompute_schedule(jobs, serve=SERVE):
                 if not pick:
                     break  # nothing fits current free_mps → advance time
                 jid, node, need = pick
+            assert node is not None and need is not None
             rank[jid] = counter; node_of[jid] = node; counter += 1
             free[node] -= need
             running.append((t + pending[jid]["rt"], node, need))

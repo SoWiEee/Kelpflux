@@ -17,7 +17,8 @@ class RunnerTest(unittest.TestCase):
         self.kw = dict(n_nodes=2, gpus_per_node=4)
 
     def _summary(self, name):
-        m, _c = run(self.jobs, scheduler_name=name, **self.kw)
+        m, _c = run(self.jobs, scheduler_name=name,
+                    n_nodes=self.kw["n_nodes"], gpus_per_node=self.kw["gpus_per_node"])
         return m.summary()
 
     def test_all_schedulers_complete_every_job(self):
@@ -51,6 +52,7 @@ class RunnerTest(unittest.TestCase):
             dispatch_latency_seconds=12.5,
         )
         rec = metrics.records["latency"]
+        assert rec.wait is not None and rec.jct is not None
         self.assertAlmostEqual(rec.wait, 12.5)
         self.assertAlmostEqual(rec.jct, 22.5)
 

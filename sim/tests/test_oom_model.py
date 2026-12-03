@@ -66,6 +66,7 @@ def test_penalty_off_by_default():
 def test_penalty_fires_on_overcommit_even_without_sigma():
     # oom_sigma=0 → peaks == nominal; overcommit lets 3 llm (7.5) onto the 5GB node.
     env = _env(oom_penalty_s=1000.0, oom_sigma=0.0, ram_overcommit=2.0)
+    assert env._state is not None
     c = env._state.cluster
     for jid in ("a", "b", "c"):
         c.try_allocate(_llm(jid))                  # 2.5 each → 7.5 nominal
@@ -76,6 +77,7 @@ def test_penalty_fires_on_overcommit_even_without_sigma():
 def test_no_penalty_with_ram_headroom():
     # Two llm (5.0 nominal) exactly at budget, sigma small → typically no spike.
     env = _env(oom_penalty_s=1000.0, oom_sigma=0.0, ram_overcommit=2.0)
+    assert env._state is not None
     c = env._state.cluster
     c.try_allocate(_llm("a"))                       # 2.5 ≤ 5, lots of headroom
     plan = c.active["a"]
@@ -109,6 +111,7 @@ def test_ram_peak_mean_preserving():
 
 def test_realized_runtime_adds_oom_penalty():
     env = _env(oom_penalty_s=500.0, oom_sigma=0.0, ram_overcommit=2.0)
+    assert env._state is not None
     c = env._state.cluster
     jobs = {jid: _llm(jid) for jid in ("a", "b", "c")}
     for jid in ("a", "b", "c"):

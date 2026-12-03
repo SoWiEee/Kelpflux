@@ -35,7 +35,7 @@ def _tres_per_node_fits(tres: str, partition: PartitionConfig) -> bool:
             match = _MEMORY_TRES.fullmatch(value)
             if not match:
                 continue
-            memory_tres = match.groups()
+            memory_tres = (match[1], match[2], match[3])
 
     requested_memory_mb = 0.0
     if memory_tres:
@@ -179,6 +179,7 @@ class ClusterStateCollector:
         return self._jobs_by_pool_and_state_exec(partition)
 
     def _jobs_by_pool_and_state_rest(self, partition: str) -> dict[str, dict[str, list[dict[str, str]]]]:
+        assert self._rest is not None
         result: dict[str, dict[str, list[dict[str, str]]]] = {
             p.worker_statefulset: {"PENDING": [], "SCALE_PENDING": [], "RUNNING": []}
             for p in self.partition_cfgs
@@ -243,6 +244,7 @@ class ClusterStateCollector:
         return self._get_busy_nodes_exec(partition_cfg)
 
     def _get_busy_nodes_rest(self, partition_cfg: PartitionConfig) -> int:
+        assert self._rest is not None
         prefix = partition_cfg.worker_statefulset
         count = 0
         for node in self._rest.list_nodes():

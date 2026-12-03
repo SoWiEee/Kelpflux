@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from contextlib import contextmanager
-from typing import Iterator, Optional
+from typing import Generator, Optional
 
 _ENABLED = os.getenv("OTEL_ENABLED", "false").lower() == "true"
 _tracer = None
@@ -61,7 +61,7 @@ def job_submit_span(
     partition: str,
     gres: str,
     requested_cpus: int,
-) -> Iterator[str]:
+) -> Generator[str]:
     """Open a job_submit root span; yield the traceparent string to write
     into admin_comment so the Operator can continue the trace."""
     if not _ENABLED or _tracer is None:

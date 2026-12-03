@@ -129,11 +129,17 @@ def table(d):
               f"{metric_ms(ad, 'wait_p95')} | {rate} | {coverage} |")
 
 
+def oversub(path):
+    match = re.search(r"ov([0-9.]+)", os.path.basename(os.path.normpath(path)))
+    assert match is not None, f"missing oversubscription level: {path}"
+    return float(match.group(1))
+
+
 def main():
     dirs = sys.argv[1:] or [max(glob.glob("runs/step3prio_*"), key=os.path.getmtime)]
     for root in dirs:
         for ovd in sorted(glob.glob(os.path.join(root, "ov*")),
-                          key=lambda p: float(re.search(r"ov([0-9.]+)", os.path.basename(os.path.normpath(p))).group(1))):
+                          key=oversub):
             table(ovd)
     return 0
 

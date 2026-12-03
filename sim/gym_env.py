@@ -27,8 +27,8 @@ try:
     import gymnasium as gym
     from gymnasium import spaces
 except ImportError:
-    gym = None  # type: ignore
-    spaces = None  # type: ignore
+    gym = None
+    spaces = None
 
 from .cluster import Cluster
 from .loader import Job, MPS_PER_GPU, RAM_REQ_GB
@@ -303,7 +303,7 @@ class KubefluxSchedEnv:
         # identical across arms and one DSACAgent shape trains all three.
         ablation_mode: Optional[str] = None,
     ) -> None:
-        if gym is None:
+        if gym is None or spaces is None:
             raise ImportError("gymnasium is not installed")
         if ablation_mode not in (None, "placement_only", "job_only"):
             raise ValueError(f"ablation_mode={ablation_mode!r}")

@@ -689,8 +689,10 @@ def decide(req: DecideRequest):
         mps_per_gpu=snap.mps_per_gpu,
     )
     obs, mask, top_ids = build_obs_and_mask(act_req)
-    expected_obs_dim = getattr(getattr(_holder, "agent", None), "obs_dim", None)
-    expected_actions = getattr(getattr(_holder, "agent", None), "n_actions", None)
+    holder = _holder
+    assert holder is not None
+    expected_obs_dim = getattr(holder.agent, "obs_dim", None)
+    expected_actions = getattr(holder.agent, "n_actions", None)
     if expected_obs_dim is not None and obs.shape[0] != expected_obs_dim:
         reason = f"shape_mismatch_obs ({obs.shape[0]} != {expected_obs_dim})"
         _set_last_decision(result="abstain", value=0.0, entropy=0.0, boost=0)
@@ -711,7 +713,7 @@ def decide(req: DecideRequest):
             shadow=SHADOW_MODE,
             otel_traceparent=traceparent or None,
         )
-    action, value, entropy = _holder.select(obs, mask)
+    action, value, entropy = holder.select(obs, mask)
 
     n_placements = snap.n_nodes * snap.gpus_per_node
     no_op        = TOP_K * n_placements
