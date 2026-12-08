@@ -6,6 +6,27 @@ MPS request/allocation, GPU telemetry, and scheduler signals.
 
 ## Run the demo
 
+### 實驗紀錄重播
+
+```sh
+PYTHONPATH=. python3 -m gui.replay assets/replay-sac-ov4-seed42.json --port 8081
+```
+
+開啟 <http://127.0.0.1:8081/>。此模式不會查詢 Slurm、Kubernetes 或占用 GPU。
+資料為 2026-09-17 的 SAC／ov4／seed42，150 筆實機工作；
+原始來源為 `runs/step3prio_real10s-metrics-20260917-033806/ov4/sac_s42.json`。
+預設將整段紀錄壓縮至 300 秒；重新啟動伺服器可從頭播放。
+
+滑鼠移到工作方塊或完成紀錄，可查看工作類型、提交與執行指令。
+舊資料未保存完整 cmdline，故只顯示標記為「重建，非原始紀錄」的
+`sbatch` 範本；時間限制與 wrap 內容保持「未記錄」，不猜測指令。
+MPS 視覺化依請求值還原，不代表量測配置；利用率及 trace 未記錄。
+新版 `scontrol_ab.py` 會保存實際提交的 `submit_command`、
+`workload_command` 與數字 Slurm ID，之後重播可直接顯示原始指令。
+不要在提交參數中放入密碼或 token；命令列會成為監控與實驗紀錄的一部分。
+
+### 即時監控
+
 From the repository root:
 
 ```sh

@@ -588,7 +588,7 @@ code {
 
 .pending-stream {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 8px;
   max-height: 192px;
   overflow-y: auto;
@@ -923,7 +923,7 @@ code {
   left: 0;
   display: grid;
   gap: 8px;
-  width: min(330px, calc(100vw - 20px));
+  width: min(520px, calc(100vw - 20px));
   padding: 12px 13px;
   border: 1px solid var(--line-strong);
   border-radius: 7px;
@@ -951,7 +951,8 @@ code {
   line-height: 1.45;
 }
 
-.job-tooltip div:nth-child(2) strong {
+.job-tooltip div:nth-child(3) strong,
+.job-tooltip div:nth-child(4) strong {
   font-family: var(--data-font);
   font-size: 12px;
 }

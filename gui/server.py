@@ -133,6 +133,8 @@ def _normalise_live_job(raw: dict[str, Any]) -> dict[str, object]:
         "start_ts": _timestamp(raw.get("start_time")),
         "job_name": str(raw.get("name", "")),
         "command": str(raw.get("command", raw.get("submit_line", ""))),
+        "submit_command": str(raw.get("submit_line") or ""),
+        "workload_command": str(raw.get("command") or ""),
         "resource_usage": None,
         "reason": raw.get("state_reason", ""),
         "partition": raw.get("partition", ""),
@@ -175,6 +177,7 @@ def _parse_sacct_history(text: str, limit: int = 50) -> list[dict[str, object]]:
             "elapsed_seconds": _number(row["elapsed"]),
             "partition": row["partition"],
             "command": row["command"],
+            "submit_command": row["command"],
             "trace_id": _trace_id(row["admin_comment"]),
         })
     jobs.sort(key=lambda job: _number(job["end_ts"]) or 0, reverse=True)

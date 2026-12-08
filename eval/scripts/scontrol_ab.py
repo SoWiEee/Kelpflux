@@ -36,6 +36,7 @@ Usage (driven by run_step3_prio.sh across an oversub load sweep):
 """
 from __future__ import annotations
 import argparse, csv, json, os, subprocess, sys, threading, time, urllib.request
+import shlex
 import numpy as np
 from sim.loader import generate_by_family
 from services.rl_scheduler.placement_controller import (
@@ -73,6 +74,16 @@ def wrap_and_time(j: dict) -> tuple[str, int]:
         return f"sleep {int(round(j['rt']))}", 5
     lj = _to_livejob(j)
     return REAL_WORKLOAD.wrap(lj), REAL_WORKLOAD.time_min(lj)
+
+
+def submission_command(job: dict) -> str:
+    wrap, minutes = wrap_and_time(job)
+    command = shlex.join(["sbatch", "-p", "gpu", f"--gres=mps:{job['mps']}",
+                          f"--time={minutes}", "-J", f"sc{job['jid'].split('-')[-1]}",
+                          "--wrap", wrap])
+    job["submit_command"] = command
+    job["workload_command"] = wrap
+    return command
 
 
 def submit_stream(jobs, submit_one):
@@ -351,10 +362,7 @@ def run_priority_arm(jobs):
 
     def submit_one(j):
         jid = j["jid"]; r = rank.get(jid, len(jobs))
-        name = f"sc{jid.split('-')[-1]}"
-        wrap, tmin = wrap_and_time(j)
-        sid = _exec(LOGIN, f"sbatch -p gpu --gres=mps:{j['mps']} --time={tmin} -J {name} "
-                           f"--wrap '{wrap}' 2>&1 | grep -oE '[0-9]+'").strip()
+        sid = _exec(LOGIN, submission_command(j) + " 2>&1 | grep -oE '[0-9]+'").strip()
         if sid:
             _exec(CTL, f"scontrol update jobid={sid} Priority={RELEASE_BASE - r * RELEASE_SPACING} 2>&1")
             sid_rank[sid] = r
@@ -386,10 +394,7 @@ def run_reorder_arm(jobs):
     meta = {}; lock = threading.Lock(); submitted = {"done": False}
 
     def submit_one(j):
-        name = f"sc{j['jid'].split('-')[-1]}"
-        wrap, tmin = wrap_and_time(j)
-        sid = _exec(LOGIN, f"sbatch -p gpu --gres=mps:{j['mps']} --time={tmin} -J {name} "
-                           f"--wrap '{wrap}' 2>&1 | grep -oE '[0-9]+'").strip()
+        sid = _exec(LOGIN, submission_command(j) + " 2>&1 | grep -oE '[0-9]+'").strip()
         if sid:
             with lock:
                 meta[sid] = dict(j)
@@ -444,10 +449,7 @@ def run_backfill_arm(jobs):
     ids = []
 
     def submit_one(j):
-        name = f"sc{j['jid'].split('-')[-1]}"
-        wrap, tmin = wrap_and_time(j)
-        sid = _exec(LOGIN, f"sbatch -p gpu --gres=mps:{j['mps']} --time={tmin} -J {name} "
-                           f"--wrap '{wrap}' 2>&1 | grep -oE '[0-9]+'").strip()
+        sid = _exec(LOGIN, submission_command(j) + " 2>&1 | grep -oE '[0-9]+'").strip()
         if sid: ids.append(sid)
 
     submit_stream(jobs, submit_one)
@@ -495,6 +497,9 @@ def collect_job_records(ids, jobs):
             "arrival": float(job.get("arrival", 0.0)), "node": p[6],
             "submit_ts": sub, "start_ts": sta, "end_ts": end,
             "jct": end - sub, "wait": (sta - sub if sta is not None else None),
+            "slurm_job_id": p[0],
+            "submit_command": job.get("submit_command", ""),
+            "workload_command": job.get("workload_command", ""),
         })
     return records
 

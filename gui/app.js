@@ -150,7 +150,10 @@ async function poll() {
     monitor.loaded = true;
     monitor.lastUpdated = new Date();
     render(payload);
-    setConnection("online", "已連線");
+    setConnection("online", payload.source === "experiment-replay" ? "實驗紀錄重播" : "已連線");
+    if (payload.source === "experiment-replay") {
+      dom.lastUpdated.textContent = `紀錄時間 ${formatDate(new Date(payload.updated_at))}`;
+    }
     dom.errorNotice.hidden = true;
     dom.staleNotice.hidden = true;
   } catch (error) {
@@ -212,6 +215,9 @@ function normaliseJob(raw) {
     ended: dateValue(raw, ["end_time", "completed_at", "end_ts"]),
     name: textValue(firstDefined(raw, ["job_name", "name", "type"])) || "未命名工作",
     command: textValue(firstDefined(raw, ["command", "command_line", "cmd"])),
+    submitCommand: textValue(raw.submit_command),
+    workloadCommand: textValue(raw.workload_command),
+    commandSource: textValue(raw.command_source),
     partition: textValue(raw.partition),
     jctSeconds: numberFrom(raw, ["jct_seconds", "jct"]),
     waitSeconds: numberFrom(raw, ["wait_seconds", "queue_seconds"]),
@@ -395,6 +401,10 @@ dataBoundary.addEventListener("pointerenter", () => dataBoundary.classList.remov
 dataBoundary.addEventListener("focusin", () => dataBoundary.classList.remove("is-dismissed"));
 
 function render(payload) {
+  monitor.replay = payload?.source === "experiment-replay";
+  document.querySelector("#replay-note").hidden = !monitor.replay;
+  document.querySelector("#node-stage-title").textContent = monitor.replay
+    ? "實際節點位置 · MPS 請求份額（非量測配置）" : "GPU 資源配置";
   const focusedTrace = document.activeElement.dataset.traceJob;
   renderSummary(monitor.jobs);
   renderFlow(monitor.jobs, payload?.nodes);
@@ -422,7 +432,8 @@ function renderFlow(jobs, rawNodes) {
   const pending = jobs.filter((job) => job.state === "PENDING");
   const nodes = normaliseGpuNodes(rawNodes, jobs);
   renderPendingJobs(pending);
-  renderNodeBoard(nodes, jobs);
+  renderNodeBoard(nodes, monitor.replay
+    ? jobs.map((job) => ({ ...job, mpsAllocated: job.mpsRequested })) : jobs);
   monitor.placements = new Map(jobs.map((job) => [job.id, job.node]));
   monitor.knownJobs = new Set(jobs.map((job) => job.id));
   monitor.boardRendered = true;
@@ -840,7 +851,10 @@ function attachJobTooltip(element, job) {
 function showJobTooltip(anchor, job) {
   dom.jobTooltip.replaceChildren(
     tooltipRow("工作類型", job.name),
-    tooltipRow("命令", job.command || "Slurm 未提供"),
+    tooltipRow("指令來源", job.commandSource === "reconstructed" ? "重建，非原始紀錄"
+      : job.submitCommand ? "原始提交紀錄" : "未記錄"),
+    tooltipRow("提交指令", job.submitCommand || "未記錄"),
+    tooltipRow("執行指令", job.workloadCommand || (!job.submitCommand && job.command) || "未記錄"),
     tooltipRow("Partition", job.partition || "--"),
     tooltipRow("提交時間", job.submitted ? formatDate(job.submitted) : "--"),
     tooltipRow("即時用量", job.usage.value),
