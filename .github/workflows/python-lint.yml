@@ -31,6 +31,9 @@ jobs:
       - name: ruff check
         run: uvx ruff@0.4.7 check operator/ sim/ services/ eval/
 
+      - name: Test text inventory tooling
+        run: uv run --python 3.11 --no-project python -m unittest scripts.test_inventory_agent_text -q
+
       - name: ty check
         run: |
           uv venv .venv-typecheck --python 3.11
