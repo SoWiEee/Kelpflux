@@ -17,6 +17,7 @@ submit `sbatch` jobs against a cloud-native cluster that auto-scales CPU and
 GPU pools on demand — with MPS-based GPU sharing, checkpoint-aware draining,
 and full Prometheus observability.
  
+[專題簡報](assets/slides.pdf) ·
 [使用者教學](docs/tutorial.md) ·
 [叢集規格](docs/cluster.md) ·
 [系統架構圖](assets/architecture.html) ·
