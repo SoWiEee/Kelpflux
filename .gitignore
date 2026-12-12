@@ -1,4 +1,6 @@
 __pycache__/
+.agents/
+.codex/
 .claude/
 .codegraph/
 _docx_unpack/
