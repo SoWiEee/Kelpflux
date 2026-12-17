@@ -1,0 +1,552 @@
+[
+  {
+    "kind": "Namespace",
+    "name": "gpu-operator",
+    "namespace": null
+  },
+  {
+    "kind": "Namespace",
+    "name": "monitoring",
+    "namespace": null
+  },
+  {
+    "kind": "Namespace",
+    "name": "slurm",
+    "namespace": null
+  },
+  {
+    "kind": "Namespace",
+    "name": "nfs-provisioner",
+    "namespace": null
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "default-deny-ingress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "default-deny-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-dns-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-controller-ingress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-worker-ingress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-login-ingress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-operator-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-controller-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-slurmdbd-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-worker-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-login-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-prometheus-scrape-operator",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-prometheus-scrape-exporter",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-prometheus-scrape-rl-scheduler",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-slurm-exporter-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "allow-otel-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "rl-scheduler-ingress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "rl-placement-controller-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "rl-reorder-daemon-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NetworkPolicy",
+    "name": "rl-snapshot-agent-egress",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PodDisruptionBudget",
+    "name": "slurm-controller-pdb",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PodDisruptionBudget",
+    "name": "slurm-login-pdb",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PodDisruptionBudget",
+    "name": "slurm-elastic-operator-pdb",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PodDisruptionBudget",
+    "name": "slurm-worker-cpu-pdb",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PodDisruptionBudget",
+    "name": "slurm-worker-gpu-rtx4070-pdb",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PodDisruptionBudget",
+    "name": "slurm-worker-gpu-rtx3080-pdb",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ServiceAccount",
+    "name": "kube-state-metrics",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ServiceAccount",
+    "name": "prometheus",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ServiceAccount",
+    "name": "slurm-elastic-operator",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ServiceAccount",
+    "name": "nfs-subdir-external-provisioner",
+    "namespace": "nfs-provisioner"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-config-nodes",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-config-static",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-task-prolog",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-platform-device-plugin-config",
+    "namespace": "gpu-operator"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-modulefile-gcc",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-modulefile-openmpi",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-modulefile-python3",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-modulefile-cuda",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-ddp-runtime",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-login-sshd",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "slurm-login-user-keys",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "alertmanager-config",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "grafana-provisioning",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "grafana-dashboards",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "otel-collector-config",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "prometheus-config",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "prometheus-alert-rules",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "ConfigMap",
+    "name": "tempo-config",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "StorageClass",
+    "name": "slurm-shared-nfs",
+    "namespace": null
+  },
+  {
+    "kind": "PersistentVolumeClaim",
+    "name": "slurm-ctld-state",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "PersistentVolumeClaim",
+    "name": "slurm-shared-rwx",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ClusterRole",
+    "name": "slurm-platform-kube-state-metrics",
+    "namespace": null
+  },
+  {
+    "kind": "ClusterRole",
+    "name": "slurm-platform-nfs-subdir-runner",
+    "namespace": null
+  },
+  {
+    "kind": "ClusterRoleBinding",
+    "name": "slurm-platform-kube-state-metrics",
+    "namespace": null
+  },
+  {
+    "kind": "ClusterRoleBinding",
+    "name": "slurm-platform-nfs-subdir-runner",
+    "namespace": null
+  },
+  {
+    "kind": "Role",
+    "name": "prometheus-dcgm-discovery",
+    "namespace": "gpu-operator"
+  },
+  {
+    "kind": "Role",
+    "name": "slurm-elastic-operator",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Role",
+    "name": "leader-locking-nfs-subdir-external-provisioner",
+    "namespace": "nfs-provisioner"
+  },
+  {
+    "kind": "RoleBinding",
+    "name": "prometheus-dcgm-discovery",
+    "namespace": "gpu-operator"
+  },
+  {
+    "kind": "RoleBinding",
+    "name": "slurm-elastic-operator",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "RoleBinding",
+    "name": "leader-locking-nfs-subdir-external-provisioner",
+    "namespace": "nfs-provisioner"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-login",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "alertmanager",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Service",
+    "name": "grafana",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Service",
+    "name": "kube-state-metrics",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Service",
+    "name": "otel-collector",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Service",
+    "name": "prometheus",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-exporter",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "tempo",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-elastic-operator",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "rl-scheduler",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-controller",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-restapi",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-worker-cpu",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-worker-cpu-0-addr",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-worker-gpu-rtx4070",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-worker-gpu-rtx4070-0-addr",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-worker-gpu-rtx3080",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Service",
+    "name": "slurm-worker-gpu-rtx3080-0-addr",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "DaemonSet",
+    "name": "slurm-worker-image-puller",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "DaemonSet",
+    "name": "node-exporter",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Deployment",
+    "name": "slurm-login",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "alertmanager",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Deployment",
+    "name": "grafana",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Deployment",
+    "name": "kube-state-metrics",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Deployment",
+    "name": "otel-collector",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Deployment",
+    "name": "prometheus",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "Deployment",
+    "name": "slurm-exporter",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "slurm-elastic-operator",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "rl-scheduler",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "rl-placement-controller",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "rl-reorder-daemon",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "rl-snapshot-agent",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "Deployment",
+    "name": "nfs-subdir-external-provisioner",
+    "namespace": "nfs-provisioner"
+  },
+  {
+    "kind": "StatefulSet",
+    "name": "slurm-controller",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "StatefulSet",
+    "name": "tempo",
+    "namespace": "monitoring"
+  },
+  {
+    "kind": "StatefulSet",
+    "name": "slurm-worker-cpu",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "StatefulSet",
+    "name": "slurm-worker-gpu-rtx4070",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "StatefulSet",
+    "name": "slurm-worker-gpu-rtx3080",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "NodeFeatureRule",
+    "name": "slurm-platform-gpu-device-plugin-config",
+    "namespace": null
+  },
+  {
+    "kind": "ResourceClaimTemplate",
+    "name": "slurm-worker-gpu-rtx4070-mps",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ResourceClaimTemplate",
+    "name": "slurm-worker-gpu-rtx3080-mps",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ServiceAccount",
+    "name": "slurm-platform-gpu-labeler",
+    "namespace": "slurm"
+  },
+  {
+    "kind": "ClusterRole",
+    "name": "slurm-platform-gpu-labeler",
+    "namespace": null
+  },
+  {
+    "kind": "ClusterRoleBinding",
+    "name": "slurm-platform-gpu-labeler",
+    "namespace": null
+  },
+  {
+    "kind": "Job",
+    "name": "slurm-platform-gpu-labeler",
+    "namespace": "slurm"
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "repository": "https://github.com/kubernetes/community",
+  "commit": "865c4193277becd9c826ea870f2f0dc92522abb3",
+  "license": "Apache-2.0 OR CC-BY-4.0",
+  "icons": {
+    "sts": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sts-128.png",
+      "sha256": "52789d896f30d33cded4e02c5d9ae0235c758b1586d7756eb91063072fdcfbfe"
+    },
+    "deploy": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+      "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+    },
+    "pod": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/pod-128.png",
+      "sha256": "c8a41bc05328fbe9be22624a0142b5f89abb6c050ceb4a76eb242612c0ef3a9a"
+    },
+    "svc": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/svc-128.png",
+      "sha256": "902fc91b6e9aefd0233be85b4f7dae80a6b8d0e0eacf98866ff1faa56bc0447e"
+    },
+    "pvc": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/pvc-128.png",
+      "sha256": "f946e7af7f48fdf7327b1be2460a8bf3c63545cbc83e646ec8033ae0b82db907"
+    },
+    "netpol": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/netpol-128.png",
+      "sha256": "e4b1caada3f1cdb9f38fa4b80dd8138f4a1b6e18d25411960975dd81d5eb61c8"
+    },
+    "cm": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/cm-128.png",
+      "sha256": "af3122363e72a56fb0773e0644298a4a93b40ed8371a7edc1a36910581ae5ec0"
+    },
+    "secret": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/secret-128.png",
+      "sha256": "9aa2fffbf07a6daf19106d021719b51d664984a8456b23d6b91babbeda60c0df"
+    },
+    "sa": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sa-128.png",
+      "sha256": "0b70ca5bada69eea6eccde5ef498463d638d9164953b12a0b465039e3c19fe8d"
+    },
+    "role": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/role-128.png",
+      "sha256": "7919d4155c812f5f81c5f96805ddca90be08f6b9979c615f1482515c81092431"
+    },
+    "rb": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/rb-128.png",
+      "sha256": "20d7c6fee4ceb1ec593e5db3deef858e3c40a00a96599707789d3f5e8d63c093"
+    },
+    "ds": {
+      "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/ds-128.png",
+      "sha256": "6d55d4126aeea84e2aef474fab0bd8c5f19d84f274f4daaebd61e2ea524ce00a"
+    }
+  }
+}

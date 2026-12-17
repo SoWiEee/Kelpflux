@@ -1,0 +1,934 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kelpflux 完整設計架構（非即時部署狀態）",
+    "locale": "zh-TW",
+    "output": "assets/archify/kelpflux.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:SoWiEee/Kelpflux.git",
+      "revision": "9f759febe4320595344e745a4956be50cfa28d11",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "使用者",
+      "sublabel": "SSH / sbatch",
+      "sources": [
+        {
+          "path": "chart/templates/login.yaml",
+          "line": 1,
+          "end_line": 20
+        }
+      ],
+      "pos": [
+        40,
+        440
+      ]
+    },
+    {
+      "id": "login",
+      "type": "frontend",
+      "label": "Deployment 登入節點",
+      "sublabel": "slurm-login / SSH",
+      "sources": [
+        {
+          "path": "chart/templates/login.yaml",
+          "line": 1,
+          "end_line": 35
+        }
+      ],
+      "pos": [
+        240,
+        440
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "ctld",
+      "type": "backend",
+      "label": "STS slurm-controller",
+      "sublabel": "同一 Pod：ctld + restd",
+      "sources": [
+        {
+          "path": "chart/templates/controller.yaml",
+          "line": 85,
+          "end_line": 129
+        },
+        {
+          "path": "chart/values.yaml",
+          "line": 191,
+          "end_line": 231
+        }
+      ],
+      "pos": [
+        500,
+        440
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sts-128.png",
+        "sha256": "52789d896f30d33cded4e02c5d9ae0235c758b1586d7756eb91063072fdcfbfe"
+      }
+    },
+    {
+      "id": "rest",
+      "type": "backend",
+      "label": "Service slurm-restapi",
+      "sublabel": ":6820 → controller Pod",
+      "sources": [
+        {
+          "path": "chart/templates/services.yaml",
+          "line": 30,
+          "end_line": 43
+        },
+        {
+          "path": "chart/templates/controller.yaml",
+          "line": 99,
+          "end_line": 129
+        }
+      ],
+      "pos": [
+        500,
+        260
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/svc-128.png",
+        "sha256": "902fc91b6e9aefd0233be85b4f7dae80a6b8d0e0eacf98866ff1faa56bc0447e"
+      }
+    },
+    {
+      "id": "cpu",
+      "type": "backend",
+      "label": "STS CPU worker",
+      "sublabel": "slurmd；2×1 固定 1",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sts-128.png",
+        "sha256": "52789d896f30d33cded4e02c5d9ae0235c758b1586d7756eb91063072fdcfbfe"
+      },
+      "sources": [
+        {
+          "path": "chart/values.yaml",
+          "line": 48,
+          "end_line": 66
+        },
+        {
+          "path": "chart/values-2x1.yaml",
+          "line": 55,
+          "end_line": 79
+        }
+      ],
+      "pos": [
+        760,
+        360
+      ]
+    },
+    {
+      "id": "gpu",
+      "type": "backend",
+      "label": "STS GPU workers ×2",
+      "sublabel": "4070 / 3080 各 1 Pod",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sts-128.png",
+        "sha256": "52789d896f30d33cded4e02c5d9ae0235c758b1586d7756eb91063072fdcfbfe"
+      },
+      "sources": [
+        {
+          "path": "chart/values-2x1.yaml",
+          "line": 81,
+          "end_line": 154
+        },
+        {
+          "path": "chart/templates/workers.yaml",
+          "line": 52,
+          "end_line": 63
+        }
+      ],
+      "pos": [
+        760,
+        540
+      ]
+    },
+    {
+      "id": "dra",
+      "type": "cloud",
+      "label": "DRA ClaimTemplate / MPS",
+      "sublabel": "非 PVC；gpu.nvidia.com",
+      "sources": [
+        {
+          "path": "chart/values-2x1.yaml",
+          "line": 103,
+          "end_line": 117
+        },
+        {
+          "path": "chart/values-2x1.yaml",
+          "line": 141,
+          "end_line": 154
+        },
+        {
+          "path": "chart/templates/gpu/dra-resourceclaim.yaml",
+          "line": 1,
+          "end_line": 38
+        }
+      ],
+      "pos": [
+        1000,
+        540
+      ]
+    },
+    {
+      "id": "dbd",
+      "type": "backend",
+      "label": "Deployment slurmdbd",
+      "sublabel": "獨立 accounting manifests",
+      "sources": [
+        {
+          "path": "manifests/core/slurm-accounting.yaml",
+          "line": 1,
+          "end_line": 10
+        }
+      ],
+      "pos": [
+        500,
+        640
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "STS MySQL + PVC",
+      "sublabel": "作業帳務紀錄",
+      "sources": [
+        {
+          "path": "manifests/core/slurm-accounting.yaml",
+          "line": 31,
+          "end_line": 35
+        },
+        {
+          "path": "manifests/core/slurm-accounting.yaml",
+          "line": 71,
+          "end_line": 100
+        }
+      ],
+      "pos": [
+        240,
+        640
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sts-128.png",
+        "sha256": "52789d896f30d33cded4e02c5d9ae0235c758b1586d7756eb91063072fdcfbfe"
+      }
+    },
+    {
+      "id": "shared",
+      "type": "database",
+      "label": "PVC slurm-shared-rwx",
+      "sublabel": "NFS / RWX /shared",
+      "sources": [
+        {
+          "path": "chart/values.yaml",
+          "line": 708,
+          "end_line": 734
+        },
+        {
+          "path": "chart/templates/workers.yaml",
+          "line": 245,
+          "end_line": 250
+        }
+      ],
+      "pos": [
+        1000,
+        360
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/pvc-128.png",
+        "sha256": "f946e7af7f48fdf7327b1be2460a8bf3c63545cbc83e646ec8033ae0b82db907"
+      }
+    },
+    {
+      "id": "operator",
+      "type": "backend",
+      "label": "Deployment operator",
+      "sublabel": "drain / K8s replicas",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      },
+      "sources": [
+        {
+          "path": "operator/scale_actions.py",
+          "line": 63,
+          "end_line": 100
+        },
+        {
+          "path": "operator/scale_actions.py",
+          "line": 170,
+          "end_line": 197
+        }
+      ],
+      "pos": [
+        40,
+        60
+      ]
+    },
+    {
+      "id": "snapshot",
+      "type": "backend",
+      "label": "Deployment snapshot",
+      "sublabel": "REST jobs / nodes 快照",
+      "sources": [
+        {
+          "path": "chart/values.yaml",
+          "line": 524,
+          "end_line": 532
+        },
+        {
+          "path": "services/rl_scheduler/snapshot_agent.py",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "pos": [
+        300,
+        60
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "policy",
+      "type": "backend",
+      "label": "Deployment DSAC API",
+      "sublabel": "/act /decide /snapshot",
+      "sources": [
+        {
+          "path": "services/rl_scheduler/serve.py",
+          "line": 1,
+          "end_line": 25
+        },
+        {
+          "path": "chart/values.yaml",
+          "line": 505,
+          "end_line": 521
+        }
+      ],
+      "pos": [
+        560,
+        60
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "placement",
+      "type": "backend",
+      "label": "Deployment placement",
+      "sublabel": "僅 HELD：指定節點並釋放",
+      "sources": [
+        {
+          "path": "services/rl_scheduler/placement_controller.py",
+          "line": 1,
+          "end_line": 23
+        },
+        {
+          "path": "services/rl_scheduler/placement_controller.py",
+          "line": 311,
+          "end_line": 324
+        },
+        {
+          "path": "chart/values-2x1.yaml",
+          "line": 211,
+          "end_line": 219
+        }
+      ],
+      "pos": [
+        820,
+        60
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "reorder",
+      "type": "backend",
+      "label": "Deployment reorder",
+      "sublabel": "僅未 hold：priority",
+      "sources": [
+        {
+          "path": "services/rl_scheduler/reorder_daemon.py",
+          "line": 53,
+          "end_line": 69
+        },
+        {
+          "path": "services/rl_scheduler/reorder_daemon.py",
+          "line": 242,
+          "end_line": 249
+        },
+        {
+          "path": "services/rl_scheduler/reorder_daemon.py",
+          "line": 331,
+          "end_line": 367
+        }
+      ],
+      "pos": [
+        1080,
+        60
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "predictor",
+      "type": "backend",
+      "label": "Deployment predictor",
+      "sublabel": "選配 /predict；逾時回退",
+      "sources": [
+        {
+          "path": "chart/values.yaml",
+          "line": 279,
+          "end_line": 299
+        },
+        {
+          "path": "chart/values.yaml",
+          "line": 596,
+          "end_line": 630
+        }
+      ],
+      "pos": [
+        1540,
+        60
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "prom",
+      "type": "backend",
+      "label": "Deploy Prom / Grafana",
+      "sublabel": "含 exporters；k3s 啟用",
+      "sources": [
+        {
+          "path": "chart/values.yaml",
+          "line": 651,
+          "end_line": 696
+        }
+      ],
+      "pos": [
+        760,
+        760
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/deploy-128.png",
+        "sha256": "e65c74cfbb1ec6848ae4378d4a266ae6dd7ec6335457e9415c0c027f66c889bd"
+      }
+    },
+    {
+      "id": "otel",
+      "type": "backend",
+      "label": "STS Tempo / Deploy OTel",
+      "sublabel": "k3s 啟用；追蹤紀錄",
+      "sources": [
+        {
+          "path": "chart/values-k3s.yaml",
+          "line": 52,
+          "end_line": 58
+        },
+        {
+          "path": "operator/otel.py",
+          "line": 1,
+          "end_line": 35
+        }
+      ],
+      "pos": [
+        1000,
+        760
+      ],
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sts-128.png",
+        "sha256": "52789d896f30d33cded4e02c5d9ae0235c758b1586d7756eb91063072fdcfbfe"
+      }
+    },
+    {
+      "id": "gui",
+      "type": "frontend",
+      "label": "工作監控 GUI",
+      "sublabel": "即時查詢 / 離線重播",
+      "sources": [
+        {
+          "path": "gui/README.md",
+          "line": 3,
+          "end_line": 18
+        },
+        {
+          "path": "gui/README.md",
+          "line": 28,
+          "end_line": 39
+        },
+        {
+          "path": "gui/server.py",
+          "line": 451,
+          "end_line": 456
+        }
+      ],
+      "pos": [
+        1340,
+        760
+      ]
+    },
+    {
+      "id": "training",
+      "type": "backend",
+      "label": "離線模擬 / 訓練",
+      "sublabel": "sim + DSAC / RLPD",
+      "sources": [
+        {
+          "path": "services/rl_scheduler/sim_train.py",
+          "line": 1,
+          "end_line": 25
+        },
+        {
+          "path": "services/rl_scheduler/rlpd_finetune.py",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "pos": [
+        1340,
+        440
+      ]
+    },
+    {
+      "id": "models",
+      "type": "database",
+      "label": "模型 checkpoints",
+      "sublabel": "拓樸相符後載入策略",
+      "sources": [
+        {
+          "path": "services/rl_scheduler/sim_train.py",
+          "line": 480,
+          "end_line": 490
+        },
+        {
+          "path": "services/rl_scheduler/serve.py",
+          "line": 530,
+          "end_line": 554
+        }
+      ],
+      "pos": [
+        1340,
+        640
+      ]
+    },
+    {
+      "id": "netpol",
+      "type": "security",
+      "label": "NetworkPolicy",
+      "sublabel": "default deny + 明確 allow",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/netpol-128.png",
+        "sha256": "e4b1caada3f1cdb9f38fa4b80dd8138f4a1b6e18d25411960975dd81d5eb61c8"
+      },
+      "pos": [
+        40,
+        900
+      ],
+      "sources": [
+        {
+          "path": "chart/templates/network-policy.yaml",
+          "line": 23,
+          "end_line": 63
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "type": "cloud",
+      "label": "ConfigMap",
+      "sublabel": "slurm.conf / nodes / prolog",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/cm-128.png",
+        "sha256": "af3122363e72a56fb0773e0644298a4a93b40ed8371a7edc1a36910581ae5ec0"
+      },
+      "pos": [
+        300,
+        900
+      ],
+      "sources": [
+        {
+          "path": "chart/templates/configmap-static.yaml",
+          "line": 1,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "type": "security",
+      "label": "Secret 掛載",
+      "sublabel": "MUNGE / JWT；外部預建",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/secret-128.png",
+        "sha256": "9aa2fffbf07a6daf19106d021719b51d664984a8456b23d6b91babbeda60c0df"
+      },
+      "pos": [
+        560,
+        900
+      ],
+      "sources": [
+        {
+          "path": "chart/templates/login.yaml",
+          "line": 175,
+          "end_line": 190
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "type": "security",
+      "label": "ServiceAccount",
+      "sublabel": "slurm-elastic-operator",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/sa-128.png",
+        "sha256": "0b70ca5bada69eea6eccde5ef498463d638d9164953b12a0b465039e3c19fe8d"
+      },
+      "pos": [
+        820,
+        900
+      ],
+      "sources": [
+        {
+          "path": "chart/templates/operator.yaml",
+          "line": 20,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "type": "security",
+      "label": "Role + RoleBinding",
+      "sublabel": "namespace 內 patch / exec",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/rb-128.png",
+        "sha256": "20d7c6fee4ceb1ec593e5db3deef858e3c40a00a96599707789d3f5e8d63c093"
+      },
+      "pos": [
+        1080,
+        900
+      ],
+      "sources": [
+        {
+          "path": "chart/templates/operator.yaml",
+          "line": 30,
+          "end_line": 74
+        }
+      ]
+    },
+    {
+      "id": "statepvc",
+      "type": "database",
+      "label": "PVC slurm-ctld-state",
+      "sublabel": "1Gi RWO；保留佇列狀態",
+      "brand": {
+        "url": "https://raw.githubusercontent.com/kubernetes/community/865c4193277becd9c826ea870f2f0dc92522abb3/icons/png/resources/labeled/pvc-128.png",
+        "sha256": "f946e7af7f48fdf7327b1be2460a8bf3c63545cbc83e646ec8033ae0b82db907"
+      },
+      "pos": [
+        1540,
+        900
+      ],
+      "sources": [
+        {
+          "path": "chart/templates/pvc.yaml",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Kubernetes / k3s 設計執行層",
+      "wraps": [
+        "login",
+        "ctld",
+        "rest",
+        "cpu",
+        "gpu",
+        "dra",
+        "dbd",
+        "mysql",
+        "shared"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "控制層：operator 與學習輔助（非 Slurm 替代品）",
+      "wraps": [
+        "operator",
+        "snapshot",
+        "policy",
+        "placement",
+        "reorder",
+        "predictor"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "可觀測與查詢層",
+      "wraps": [
+        "prom",
+        "otel",
+        "gui"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "離線實驗 / 模型生命週期",
+      "wraps": [
+        "training",
+        "models"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "Kubernetes 設定 / 權限 / 持久化（虛線為配置關係，非流量轉送）",
+      "wraps": [
+        "netpol",
+        "config",
+        "secrets",
+        "account",
+        "roles",
+        "statepvc"
+      ],
+      "pad": 22
+    }
+  ],
+  "connections": [
+    {
+      "from": "user",
+      "to": "login",
+      "label": "SSH"
+    },
+    {
+      "from": "login",
+      "to": "ctld",
+      "label": "sbatch",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rest",
+      "to": "ctld",
+      "label": "REST 控制"
+    },
+    {
+      "from": "ctld",
+      "to": "cpu",
+      "label": "派工",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ctld",
+      "to": "gpu",
+      "label": "派工 / GRES",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gpu",
+      "to": "dra",
+      "label": "DRA claim / MPS"
+    },
+    {
+      "from": "ctld",
+      "to": "dbd",
+      "label": "帳務"
+    },
+    {
+      "from": "dbd",
+      "to": "mysql",
+      "label": "SQL"
+    },
+    {
+      "from": "gpu",
+      "to": "shared",
+      "label": "選配：工作檔案"
+    },
+    {
+      "from": "login",
+      "to": "shared",
+      "label": "選配：/shared"
+    },
+    {
+      "from": "operator",
+      "to": "rest",
+      "label": "佇列 / drain"
+    },
+    {
+      "from": "operator",
+      "to": "cpu",
+      "label": "K8s replicas"
+    },
+    {
+      "from": "snapshot",
+      "to": "rest",
+      "label": "讀 jobs / nodes"
+    },
+    {
+      "from": "snapshot",
+      "to": "policy",
+      "label": "POST /snapshot"
+    },
+    {
+      "from": "placement",
+      "to": "policy",
+      "label": "/act"
+    },
+    {
+      "from": "placement",
+      "to": "rest",
+      "label": "HELD：required_nodes"
+    },
+    {
+      "from": "reorder",
+      "to": "policy",
+      "label": "/act 排序"
+    },
+    {
+      "from": "reorder",
+      "to": "rest",
+      "label": "未 hold：priority"
+    },
+    {
+      "from": "ctld",
+      "to": "predictor",
+      "label": "啟用時 /predict"
+    },
+    {
+      "from": "prom",
+      "to": "gpu",
+      "label": "scrape exporters"
+    },
+    {
+      "from": "operator",
+      "to": "otel",
+      "label": "啟用時 OTLP"
+    },
+    {
+      "from": "gui",
+      "to": "ctld",
+      "label": "kubectl exec / squeue"
+    },
+    {
+      "from": "gui",
+      "to": "otel",
+      "label": "查 Tempo traces"
+    },
+    {
+      "from": "training",
+      "to": "models",
+      "label": "儲存 checkpoint",
+      "variant": "dashed"
+    },
+    {
+      "from": "models",
+      "to": "policy",
+      "label": "部署 / 載入",
+      "variant": "dashed"
+    },
+    {
+      "from": "netpol",
+      "to": "ctld",
+      "label": "限制 Pod 流量",
+      "variant": "dashed"
+    },
+    {
+      "from": "config",
+      "to": "ctld",
+      "label": "掛載設定",
+      "variant": "dashed"
+    },
+    {
+      "from": "secrets",
+      "to": "login",
+      "label": "掛載金鑰",
+      "variant": "dashed"
+    },
+    {
+      "from": "account",
+      "to": "operator",
+      "label": "身分",
+      "variant": "dashed"
+    },
+    {
+      "from": "roles",
+      "to": "account",
+      "label": "授權綁定",
+      "variant": "dashed"
+    },
+    {
+      "from": "ctld",
+      "to": "statepvc",
+      "label": "狀態掛載",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "設定範圍",
+      "items": [
+        "設計藍圖，非即時部署狀態。設定依序合併 values.yaml + values-k3s.yaml + values-2x1.yaml。",
+        "泛用 placement / reorder 關閉；2×1 兩者啟用。k3s 啟用監控與 OTel；predictor 預設關閉。",
+        "2×1 每張 GPU 固定一個 worker；CPU 池在該 overlay 也固定 1，彈性能力由泛用設定提供。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "控制權與失敗保護",
+      "items": [
+        "Slurm 永遠負責最終資源排程與執行；DRL 只是策略意圖與 priority 輔助。",
+        "Placement 只處理 HELD jobs；Reorder 只處理未 hold、單 GPU 且明確 MPS 請求的工作。",
+        "策略過期 / abstain 不應產生錯誤寫入；priority 寫入失敗有 rollback。HELD 工作不會憑空自動解除。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "選配與邊界",
+      "items": [
+        "監控、OTel、NFS、runtime predictor 需各自啟用；GUI 即時與離線重播是不同模式。",
+        "Accounting MySQL / slurmdbd 為獨立 manifests，不是 Helm 自動包含的資料庫。",
+        "舊 device-plugin 為回退設定；2×1 正常 GPU 路徑是 NVIDIA DRA + MPS。",
+        "STS 管理 Pod，不等於 Pod；slurmctld / slurmrestd 是同一 controller Pod 內程序，REST Service 不是獨立 Deployment。",
+        "圖示採 Kubernetes 官方 resource icon；DRA ResourceClaimTemplate 不是儲存 PVC。"
+      ]
+    }
+  ]
+}

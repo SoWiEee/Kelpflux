@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7fb797c6-0f6d-480b-989f-cbed0de7ac33",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/acane/Desktop/Kelpflux/assets/archify/candidate.json",
+  "output": "/home/acane/Desktop/Kelpflux/assets/archify/kelpflux.html",
+  "specification": {
+    "sha256": "63e49470eb4dcbc5cc2826b1a5361e9323e7723804d238d9e47c490bbfb0ec73",
+    "bytes": 23699
+  },
+  "artifact": {
+    "sha256": "6e0cd2fe0218aac60f374882d0c7c6e5e49631e25ffdb4348deb68344ae16482",
+    "bytes": 1261134
+  }
+}

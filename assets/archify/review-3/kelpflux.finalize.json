@@ -1,0 +1,1967 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-17T04:35:49.574Z",
+  "specification": {
+    "path": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/candidate.json",
+    "sha256": "2193eb60773dc41e7ece8535ab2249edadcd6ab84a9eca1e3c780412ced31e14",
+    "bytes": 14376
+  },
+  "artifact": {
+    "path": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+    "sha256": "b5afb0279805cf97ea76fa5e1cd532b42545338212e62d512b3545a43163a49e",
+    "bytes": 1004143
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/home/acane/.vite-plus/js_runtime/node/26.15.0/bin/node",
+        "/tmp/kelpflux-archify-review/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/candidate.json",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/acane/Desktop/Kelpflux",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "2193eb60773dc41e7ece8535ab2249edadcd6ab84a9eca1e3c780412ced31e14",
+          "bytes": 14376
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1729,
+      "command": [
+        "/home/acane/.vite-plus/js_runtime/node/26.15.0/bin/node",
+        "/tmp/kelpflux-archify-review/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/candidate.json",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/acane/Desktop/Kelpflux",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "e8d338ff-3261-4be9-b9b4-837cdc314089",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/candidate.json",
+        "output": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+        "specification": {
+          "sha256": "2193eb60773dc41e7ece8535ab2249edadcd6ab84a9eca1e3c780412ced31e14",
+          "bytes": 14376
+        },
+        "artifact": {
+          "sha256": "b5afb0279805cf97ea76fa5e1cd532b42545338212e62d512b3545a43163a49e",
+          "bytes": 1004143
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "git@github.com:SoWiEee/Kelpflux",
+          "revision": "9f759febe4320595344e745a4956be50cfa28d11",
+          "references": 40,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 200,
+      "command": [
+        "/home/acane/.vite-plus/js_runtime/node/26.15.0/bin/node",
+        "/tmp/kelpflux-archify-review/archify/bin/archify.mjs",
+        "check",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+        "artifact": {
+          "sha256": "b5afb0279805cf97ea76fa5e1cd532b42545338212e62d512b3545a43163a49e",
+          "bytes": 1004143
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 39,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 5,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 8.217255717255718,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 8,
+            "maxStretch": 1.115,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 8,
+            "minInteriorSegmentPx": 70.5,
+            "shortSegmentCount": 3,
+            "shortEndpointSegmentCount": 3,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [
+              {
+                "left": {
+                  "from": "user",
+                  "to": "login",
+                  "label": "SSH",
+                  "collectionIndex": 0,
+                  "artifactIndex": 1
+                },
+                "right": {
+                  "from": "placement",
+                  "to": "rest",
+                  "label": "HELD：required_nodes",
+                  "collectionIndex": 15,
+                  "artifactIndex": 16
+                },
+                "point": [
+                  130,
+                  98
+                ]
+              },
+              {
+                "left": {
+                  "from": "ctld",
+                  "to": "cpu",
+                  "label": "派工",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "right": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "point": [
+                  222,
+                  316
+                ]
+              },
+              {
+                "left": {
+                  "from": "ctld",
+                  "to": "gpu",
+                  "label": "派工 / GRES",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "right": {
+                  "from": "ctld",
+                  "to": "dbd",
+                  "label": "帳務",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "point": [
+                  413.95,
+                  317
+                ],
+                "sharedNode": "ctld"
+              },
+              {
+                "left": {
+                  "from": "ctld",
+                  "to": "gpu",
+                  "label": "派工 / GRES",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "right": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "point": [
+                  413.95,
+                  316
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "dra",
+                  "label": "DRA claim / MPS",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "right": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "point": [
+                  686,
+                  343
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "dra",
+                  "label": "DRA claim / MPS",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "right": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "point": [
+                  667,
+                  343
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "dra",
+                  "label": "DRA claim / MPS",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "right": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "point": [
+                  699.5,
+                  343
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "dra",
+                  "label": "DRA claim / MPS",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "right": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  691.5,
+                  343
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "dra",
+                  "label": "DRA claim / MPS",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  343
+                ]
+              },
+              {
+                "left": {
+                  "from": "ctld",
+                  "to": "dbd",
+                  "label": "帳務",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "right": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "point": [
+                  425.65685424949237,
+                  316
+                ]
+              },
+              {
+                "left": {
+                  "from": "dbd",
+                  "to": "mysql",
+                  "label": "SQL",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "from": "prom",
+                  "to": "gpu",
+                  "label": "scrape exporters",
+                  "collectionIndex": 19,
+                  "artifactIndex": 20
+                },
+                "point": [
+                  351,
+                  530
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "shared",
+                  "label": "選配：工作檔案",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "point": [
+                  667,
+                  537
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "shared",
+                  "label": "選配：工作檔案",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "point": [
+                  699.5,
+                  537
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "shared",
+                  "label": "選配：工作檔案",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  691.5,
+                  537
+                ]
+              },
+              {
+                "left": {
+                  "from": "gpu",
+                  "to": "shared",
+                  "label": "選配：工作檔案",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  537
+                ]
+              },
+              {
+                "left": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "right": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "point": [
+                  667,
+                  316
+                ]
+              },
+              {
+                "left": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "right": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "point": [
+                  699.5,
+                  523
+                ]
+              },
+              {
+                "left": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "right": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  691.5,
+                  522.7664991614216
+                ]
+              },
+              {
+                "left": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  523
+                ]
+              },
+              {
+                "left": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "right": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "point": [
+                  464.5,
+                  588
+                ],
+                "sharedNode": "rest"
+              },
+              {
+                "left": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "right": {
+                  "from": "ctld",
+                  "to": "predictor",
+                  "label": "啟用時 /predict",
+                  "collectionIndex": 18,
+                  "artifactIndex": 19
+                },
+                "point": [
+                  667,
+                  309
+                ]
+              },
+              {
+                "left": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "right": {
+                  "from": "prom",
+                  "to": "gpu",
+                  "label": "scrape exporters",
+                  "collectionIndex": 19,
+                  "artifactIndex": 20
+                },
+                "point": [
+                  351,
+                  588
+                ]
+              },
+              {
+                "left": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  267
+                ]
+              },
+              {
+                "left": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "right": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  691.5,
+                  563
+                ],
+                "sharedNode": "rest"
+              },
+              {
+                "left": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "right": {
+                  "from": "ctld",
+                  "to": "predictor",
+                  "label": "啟用時 /predict",
+                  "collectionIndex": 18,
+                  "artifactIndex": 19
+                },
+                "point": [
+                  699.5,
+                  309
+                ]
+              },
+              {
+                "left": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  703.25,
+                  234.79554884989668
+                ]
+              },
+              {
+                "left": {
+                  "from": "snapshot",
+                  "to": "policy",
+                  "label": "POST /snapshot",
+                  "collectionIndex": 13,
+                  "artifactIndex": 14
+                },
+                "right": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  691.5,
+                  746
+                ]
+              },
+              {
+                "left": {
+                  "from": "snapshot",
+                  "to": "policy",
+                  "label": "POST /snapshot",
+                  "collectionIndex": 13,
+                  "artifactIndex": 14
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  746
+                ]
+              },
+              {
+                "left": {
+                  "from": "placement",
+                  "to": "policy",
+                  "label": "/act",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "right": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  691.5,
+                  855
+                ]
+              },
+              {
+                "left": {
+                  "from": "placement",
+                  "to": "policy",
+                  "label": "/act",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "right": {
+                  "from": "prom",
+                  "to": "gpu",
+                  "label": "scrape exporters",
+                  "collectionIndex": 19,
+                  "artifactIndex": 20
+                },
+                "point": [
+                  351,
+                  855
+                ]
+              },
+              {
+                "left": {
+                  "from": "placement",
+                  "to": "policy",
+                  "label": "/act",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "right": {
+                  "from": "operator",
+                  "to": "otel",
+                  "label": "啟用時 OTLP",
+                  "collectionIndex": 20,
+                  "artifactIndex": 21
+                },
+                "point": [
+                  319.5,
+                  855
+                ]
+              },
+              {
+                "left": {
+                  "from": "placement",
+                  "to": "policy",
+                  "label": "/act",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  855
+                ]
+              },
+              {
+                "left": {
+                  "from": "reorder",
+                  "to": "policy",
+                  "label": "/act 排序",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  904
+                ]
+              },
+              {
+                "left": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "right": {
+                  "from": "ctld",
+                  "to": "predictor",
+                  "label": "啟用時 /predict",
+                  "collectionIndex": 18,
+                  "artifactIndex": 19
+                },
+                "point": [
+                  691.5,
+                  309
+                ]
+              },
+              {
+                "left": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  707,
+                  275
+                ]
+              },
+              {
+                "left": {
+                  "from": "ctld",
+                  "to": "predictor",
+                  "label": "啟用時 /predict",
+                  "collectionIndex": 18,
+                  "artifactIndex": 19
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  471,
+                  234
+                ],
+                "sharedNode": "ctld"
+              },
+              {
+                "left": {
+                  "from": "ctld",
+                  "to": "predictor",
+                  "label": "啟用時 /predict",
+                  "collectionIndex": 18,
+                  "artifactIndex": 19
+                },
+                "right": {
+                  "from": "models",
+                  "to": "policy",
+                  "label": "部署 / 載入",
+                  "collectionIndex": 24,
+                  "artifactIndex": 25
+                },
+                "point": [
+                  890,
+                  950
+                ]
+              },
+              {
+                "left": {
+                  "from": "prom",
+                  "to": "gpu",
+                  "label": "scrape exporters",
+                  "collectionIndex": 19,
+                  "artifactIndex": 20
+                },
+                "right": {
+                  "from": "operator",
+                  "to": "otel",
+                  "label": "啟用時 OTLP",
+                  "collectionIndex": 20,
+                  "artifactIndex": 21
+                },
+                "point": [
+                  319.5,
+                  1166
+                ]
+              },
+              {
+                "left": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "right": {
+                  "from": "gui",
+                  "to": "otel",
+                  "label": "查 Tempo traces",
+                  "collectionIndex": 22,
+                  "artifactIndex": 23
+                },
+                "point": [
+                  707,
+                  1180
+                ],
+                "sharedNode": "gui"
+              }
+            ],
+            "detours": [
+              {
+                "relationship": {
+                  "from": "ctld",
+                  "to": "dbd",
+                  "label": "帳務",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "from": "login",
+                  "to": "shared",
+                  "label": "選配：/shared",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "bends": 3,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "from": "operator",
+                  "to": "rest",
+                  "label": "佇列 / drain",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "from": "snapshot",
+                  "to": "rest",
+                  "label": "讀 jobs / nodes",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "from": "placement",
+                  "to": "rest",
+                  "label": "HELD：required_nodes",
+                  "collectionIndex": 15,
+                  "artifactIndex": 16
+                },
+                "bends": 3,
+                "stretch": 1.115
+              },
+              {
+                "relationship": {
+                  "from": "reorder",
+                  "to": "rest",
+                  "label": "未 hold：priority",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "from": "ctld",
+                  "to": "predictor",
+                  "label": "啟用時 /predict",
+                  "collectionIndex": 18,
+                  "artifactIndex": 19
+                },
+                "bends": 3,
+                "stretch": 1.059
+              },
+              {
+                "relationship": {
+                  "from": "gui",
+                  "to": "ctld",
+                  "label": "kubectl exec / squeue",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "bends": 4,
+                "stretch": 1.012
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": null,
+              "from": "placement",
+              "to": "rest"
+            },
+            "minimumSourceTextPx": 8.5,
+            "minimumProjectedTextPx": 8.217255717255718,
+            "semanticTextCount": 71
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "e8d338ff-3261-4be9-b9b4-837cdc314089"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2480,
+      "command": [
+        "/home/acane/.vite-plus/js_runtime/node/26.15.0/bin/node",
+        "/tmp/kelpflux-archify-review/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/review-3"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "e8d338ff-3261-4be9-b9b4-837cdc314089",
+        "artifact": {
+          "path": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/kelpflux.html",
+          "sha256": "b5afb0279805cf97ea76fa5e1cd532b42545338212e62d512b3545a43163a49e",
+          "bytes": 1004143
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "/usr/bin/google-chrome"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1416,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1482,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1482,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1500,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1416,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1482,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1482,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1500,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1416,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1482,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1482,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1500,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "diagramType": "architecture",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 802,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1274,
+                "cardsPx": 0,
+                "viewBoxHeight": 1528
+              },
+              "viewBoxWidth": 962,
+              "minimumProjectedNodeTextPx": 7.086278586278587,
+              "minimumProjectedNonEdgeTextPx": 7.503118503118503,
+              "minimumProjectedEdgeTextPx": 7.086278586278587,
+              "minimumProjectedNodeText": "HELD：required_nodes",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": null,
+                "from": "placement",
+                "to": "rest"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/review-3",
+          "receipt": "kelpflux.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/review-3/kelpflux.finalize.json",
+    "summaryReceipt": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/review-3/kelpflux.finalize-summary.json",
+    "browserCheckReceipt": "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/review-3/kelpflux.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "9f759febe4320595344e745a4956be50cfa28d11",
+    "count": 40
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "/home/acane/.vite-plus/js_runtime/node/26.15.0/bin/node",
+        "/tmp/kelpflux-archify-review/archify/bin/archify.mjs",
+        "start",
+        "/home/acane/Desktop/Kelpflux",
+        "--ir",
+        "/home/acane/Desktop/Kelpflux/assets/archify-kelpflux/candidate.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "finishedAt": "2026-12-17T04:35:54.091Z",
+  "durationMs": 4516,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "disabled"
+  }
+}
